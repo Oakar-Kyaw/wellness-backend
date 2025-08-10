@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 Int                    @id @default(autoincrement())
+  email              String                 @unique
+  name               String
+  password           String
+  phone              String
+  role               Role                   @default(MEMBER)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  isDeleted          Boolean                @default(false)
+  gymPackages        GymPackage[]           @relation("PackageCreator")
+  memberProfile      MemberProfile?
+  memberships        MembershipAssignment[] @relation("MemberMembershipAssignments")
+  trainerMemberships MembershipAssignment[] @relation("TrainerMembershipAssignments")
+  trainerProfile     TrainerProfile?
+  attendance         Attendance[]           @relation("attendance")
+}
+
+model MemberProfile {
+  id          Int       @id @default(autoincrement())
+  userId      Int       @unique
+  dateOfBirth DateTime?
+  weight      Float?
+  height      Float?
+  isDeleted   Boolean   @default(false)
+  user        User      @relation(fields: [userId], references: [id])
+}
+
+model TrainerProfile {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique
+  bio         String?
+  specialties String[]
+  yearsOfExp  Int?
+  isDeleted   Boolean  @default(false)
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model GymPackage {
+  id           Int                    @id @default(autoincrement())
+  title        String
+  description  String?
+  price        Int
+  durationDays Int
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  createdById  Int?
+  isDeleted    Boolean                @default(false)
+  createdBy    User?                  @relation("PackageCreator", fields: [createdById], references: [id])
+  assignments  MembershipAssignment[] @relation("PackageMembershipAssignments")
+}
+
+model MembershipAssignment {
+  id        Int        @id @default(autoincrement())
+  memberId  Int
+  packageId Int
+  startDate DateTime
+  endDate   DateTime
+  status    Status     @default(ACTIVE)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  trainerId Int?
+  isDeleted Boolean    @default(false)
+  member    User       @relation("MemberMembershipAssignments", fields: [memberId], references: [id])
+  package   GymPackage @relation("PackageMembershipAssignments", fields: [packageId], references: [id])
+  trainer   User?      @relation("TrainerMembershipAssignments", fields: [trainerId], references: [id])
+
+  @@index([memberId])
+  @@index([packageId])
+}
+
+//Attendance
+model Attendance {
+  id         Int      @id @default(autoincrement())
+  user       User     @relation( "attendance",fields: [userId], references: [id])
+  userId     Int
+
+  date       DateTime  // The date of attendance (just the day, time can be ignored or normalized)
+  checkIn    String? // Optional check-in time
+  checkOut   String? // Optional check-out time
+
+  status     AttendanceStatus @default(PRESENT) // Enum for attendance status (present, absent, etc.)
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  isDeleted Boolean    @default(false)
+
+  @@unique([userId, date])
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum Role {
+  MEMBER
+  TRAINER
+  ADMIN
+}
+
+enum Status {
+  ACTIVE
+  EXPIRED
+}
