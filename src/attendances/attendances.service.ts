@@ -6,6 +6,8 @@ import {
 import { PrismaService } from 'src/shared/prisma/prisma.service';
 import { CreateAttendanceDto } from './dto/create-attendance.dto';
 import { UpdateAttendanceDto } from './dto/update-attendance.dto';
+import moment from 'moment-timezone';
+import { getUpdateValue } from 'src/shared/utils/checkNull';
 
 @Injectable()
 export class AttendancesService {
@@ -105,11 +107,24 @@ export class AttendancesService {
     if (!exists || exists.isDeleted) {
       throw new NotFoundException(`Attendance with ID ${id} not found`);
     }
-
+    console.log("udpd", updateDto , moment().tz("Asia/Yangon").format('YYYY-MM-DDTHH:mm:ss.SSSZ'))
+    
     const updated = await this.prisma.attendance.update({
       where: { id },
-      data: { ...updateDto },
-      include: { user: true },
+      data: {
+        status: updateDto?.status ? updateDto?.status : exists?.status ? exists?.status : "ABSENT",
+        checkIn: getUpdateValue(updateDto?.checkIn, exists.checkIn),
+        checkOut: getUpdateValue(updateDto?.checkOut, exists.checkOut),
+        updatedAt: moment().tz("Asia/Yangon").format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
+      },
+      include: { user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true
+        }
+      } },
     });
 
     return {

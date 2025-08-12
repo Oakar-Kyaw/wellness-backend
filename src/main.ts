@@ -3,13 +3,16 @@ import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './shared/exception/http.exception';
 import { ResponseInterceptor } from './shared/interceptor/response.interceptor';
 import { ValidationPipe, BadRequestException } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   //custom request response exception
   app.useGlobalInterceptors(new ResponseInterceptor());
-  //custom http exception
-  app.useGlobalFilters(new HttpExceptionFilter());
+  //for all undefined routes and custom http exception
+  app.useGlobalFilters(
+    new HttpExceptionFilter()
+  );
   // global exception error and non property field error
   app.useGlobalPipes(
     new ValidationPipe({
@@ -25,6 +28,19 @@ async function bootstrap() {
       },
     }),
   );
+  const options = new DocumentBuilder()
+    .setTitle('Gym Backend API')
+    .setDescription('API For Gym Backend')
+    .setVersion('1.0')
+    .addServer('http://localhost:5000/', 'Local environment')
+    .addServer('https://xxxxx.com/', 'Staging')
+    .addServer('https://xxxxx.com/', 'Production')
+    .addTag('All API')
+    .build();
+
+  const document = SwaggerModule.createDocument(app, options);
+  SwaggerModule.setup('api-docs', app, document);
+
 
   await app.listen(process.env.PORT ?? 3000);
 }

@@ -2,6 +2,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+generator erd {
+  provider = "prisma-erd-generator"
+  output   = "./ERD.svg"
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -10,9 +15,9 @@ datasource db {
 model User {
   id                 Int                    @id @default(autoincrement())
   email              String                 @unique
-  name               String
+  name               String               
   password           String
-  phone              String
+  phone              String                 
   role               Role                   @default(MEMBER)
   createdAt          DateTime               @default(now())
   updatedAt          DateTime               @updatedAt
@@ -73,6 +78,7 @@ model MembershipAssignment {
   member    User       @relation("MemberMembershipAssignments", fields: [memberId], references: [id])
   package   GymPackage @relation("PackageMembershipAssignments", fields: [packageId], references: [id])
   trainer   User?      @relation("TrainerMembershipAssignments", fields: [trainerId], references: [id])
+  trainerRate Int?
 
   @@index([memberId])
   @@index([packageId])

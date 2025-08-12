@@ -1,0 +1,515 @@
+{
+	"info": {
+		"_postman_id": "0e291ee6-d0fe-41bd-9504-6ae5b1481d0b",
+		"name": "Gym",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "29932634",
+		"_collection_link": "https://blue-meteor-336030.postman.co/workspace/My-Workspace~fc91c4f0-dd58-4a54-8688-42448d1d81f5/collection/29932634-0e291ee6-d0fe-41bd-9504-6ae5b1481d0b?source=collection_link"
+	},
+	"item": [
+		{
+			"name": "user",
+			"item": [
+				{
+					"name": "create-user",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"name\": \"John Doe\",\n//   \"email\": \"john.doe@example.com\",\n//   \"password\": \"strongPassword123\",\n//   \"phone\": \"123-456-7890\",\n//   \"role\": \"TRAINER\",\n//   \"bio\": \"Experienced fitness trainer specializing in strength training.\",\n//   \"specialties\": [\"strength training\", \"nutrition\", \"cardio\"],\n//   \"yearsOfExp\": 5\n// }\n{\n  \"name\": \"Supcart\",\n  \"email\": \"supacart@gmail.com\",\n  \"password\": \"supacart\",\n  \"phone\": \"555-555-5555\",\n  \"role\": \"ADMIN\"\n}\n\n//Member \n// {\n//   \"name\": \"Jane Member\",\n//   \"email\": \"jane.member@example.com\",\n//   \"password\": \"securePassword456\",\n//   \"phone\": \"098-765-4321\",\n//   \"role\": \"MEMBER\",\n//   \"dateOfBirth\": \"1990-04-15T00:00:00.000Z\",\n//   \"weight\": 65.5,\n//   \"height\": 170.2\n// }\n\n\n\n"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/v1/users",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "update-user",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwibmFtZSI6IkphbmUgTWVtYmVyIiwiZW1haWwiOiJqYW5lLm1lbWJlckBleGFtcGxlLmNvbSIsInBob25lIjoiMDk4LTc2NS00MzIxIiwiaWF0IjoxNzU0OTg2MTI3fQ.zl3abQVBohkS7evAqqpCtpWXmY68v7DpGLSGL-wYulM",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "\n{\n  \"name\": \"JANE\",\n  \"email\": \"jane@gmail.com\",\n  \"password\": \"janemember\",\n  \"phone\": \"555-555-5555\",\n  \"role\": \"MEMBER\"\n}\n\n\n\n\n"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/v1/users/2",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"2"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get-user-by-id",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "delete-user-by-id",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"name\": \"John Doe\",\n//   \"email\": \"john.doe@example.com\",\n//   \"password\": \"strongPassword123\",\n//   \"phone\": \"123-456-7890\",\n//   \"role\": \"TRAINER\",\n//   \"bio\": \"Experienced fitness trainer specializing in strength training.\",\n//   \"specialties\": [\"strength training\", \"nutrition\", \"cardio\"],\n//   \"yearsOfExp\": 5\n// }\n{\n  \"name\": \"Supcart\",\n  \"email\": \"supacart@gmail.com\",\n  \"password\": \"supacart\",\n  \"phone\": \"555-555-5555\",\n  \"role\": \"ADMIN\"\n}\n\n//Member \n// {\n//   \"name\": \"Jane Member\",\n//   \"email\": \"jane.member@example.com\",\n//   \"password\": \"securePassword456\",\n//   \"phone\": \"098-765-4321\",\n//   \"role\": \"MEMBER\",\n//   \"dateOfBirth\": \"1990-04-15T00:00:00.000Z\",\n//   \"weight\": 65.5,\n//   \"height\": 170.2\n// }\n\n\n\n"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/v1/users/8",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"8"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get-all-user",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "attendances",
+			"item": [
+				{
+					"name": "create-attendances",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"name\": \"John Doe\",\n//   \"email\": \"john.doe@example.com\",\n//   \"password\": \"strongPassword123\",\n//   \"phone\": \"123-456-7890\",\n//   \"role\": \"TRAINER\",\n//   \"bio\": \"Experienced fitness trainer specializing in strength training.\",\n//   \"specialties\": [\"strength training\", \"nutrition\", \"cardio\"],\n//   \"yearsOfExp\": 5\n// }\n{\n  \"name\": \"Supcart\",\n  \"email\": \"supacart@gmail.com\",\n  \"password\": \"supacart\",\n  \"phone\": \"555-555-5555\",\n  \"role\": \"ADMIN\"\n}\n\n//Member \n// {\n//   \"name\": \"Jane Member\",\n//   \"email\": \"jane.member@example.com\",\n//   \"password\": \"securePassword456\",\n//   \"phone\": \"098-765-4321\",\n//   \"role\": \"MEMBER\",\n//   \"dateOfBirth\": \"1990-04-15T00:00:00.000Z\",\n//   \"weight\": 65.5,\n//   \"height\": 170.2\n// }\n\n\n\n"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/v1/attendances",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"attendances"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "all-attendances",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "attendance-by-id",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "update-attendances-by-id",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"name\": \"John Doe\",\n//   \"email\": \"john.doe@example.com\",\n//   \"password\": \"strongPassword123\",\n//   \"phone\": \"123-456-7890\",\n//   \"role\": \"TRAINER\",\n//   \"bio\": \"Experienced fitness trainer specializing in strength training.\",\n//   \"specialties\": [\"strength training\", \"nutrition\", \"cardio\"],\n//   \"yearsOfExp\": 5\n// }\n{\n  \"name\": \"Supcart\",\n  \"email\": \"supacart@gmail.com\",\n  \"password\": \"supacart\",\n  \"phone\": \"555-555-5555\",\n  \"role\": \"ADMIN\"\n}\n\n//Member \n// {\n//   \"name\": \"Jane Member\",\n//   \"email\": \"jane.member@example.com\",\n//   \"password\": \"securePassword456\",\n//   \"phone\": \"098-765-4321\",\n//   \"role\": \"MEMBER\",\n//   \"dateOfBirth\": \"1990-04-15T00:00:00.000Z\",\n//   \"weight\": 65.5,\n//   \"height\": 170.2\n// }\n\n\n\n"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/v1/attendances",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"attendances"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "delete-attendance-by-id",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"name\": \"John Doe\",\n//   \"email\": \"john.doe@example.com\",\n//   \"password\": \"strongPassword123\",\n//   \"phone\": \"123-456-7890\",\n//   \"role\": \"TRAINER\",\n//   \"bio\": \"Experienced fitness trainer specializing in strength training.\",\n//   \"specialties\": [\"strength training\", \"nutrition\", \"cardio\"],\n//   \"yearsOfExp\": 5\n// }\n{\n  \"name\": \"Supcart\",\n  \"email\": \"supacart@gmail.com\",\n  \"password\": \"supacart\",\n  \"phone\": \"555-555-5555\",\n  \"role\": \"ADMIN\"\n}\n\n//Member \n// {\n//   \"name\": \"Jane Member\",\n//   \"email\": \"jane.member@example.com\",\n//   \"password\": \"securePassword456\",\n//   \"phone\": \"098-765-4321\",\n//   \"role\": \"MEMBER\",\n//   \"dateOfBirth\": \"1990-04-15T00:00:00.000Z\",\n//   \"weight\": 65.5,\n//   \"height\": 170.2\n// }\n\n\n\n"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/v1/attendances/3",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"attendances",
+								"3"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "memberships",
+			"item": [
+				{
+					"name": "create-membership",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"name\": \"John Doe\",\n//   \"email\": \"john.doe@example.com\",\n//   \"password\": \"strongPassword123\",\n//   \"phone\": \"123-456-7890\",\n//   \"role\": \"TRAINER\",\n//   \"bio\": \"Experienced fitness trainer specializing in strength training.\",\n//   \"specialties\": [\"strength training\", \"nutrition\", \"cardio\"],\n//   \"yearsOfExp\": 5\n// }\n{\n  \"name\": \"Supcart\",\n  \"email\": \"supacart@gmail.com\",\n  \"password\": \"supacart\",\n  \"phone\": \"555-555-5555\",\n  \"role\": \"ADMIN\"\n}\n\n//Member \n// {\n//   \"name\": \"Jane Member\",\n//   \"email\": \"jane.member@example.com\",\n//   \"password\": \"securePassword456\",\n//   \"phone\": \"098-765-4321\",\n//   \"role\": \"MEMBER\",\n//   \"dateOfBirth\": \"1990-04-15T00:00:00.000Z\",\n//   \"weight\": 65.5,\n//   \"height\": 170.2\n// }\n\n\n\n"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/v1/membershipassigments",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"membershipassigments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get-all-membership",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "get-membership-by-id",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "update-membership-by-id",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:5000/api/v1/membershipassigments/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"membershipassigments",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "delete-membership-by-id",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "gympackages",
+			"item": [
+				{
+					"name": "create-gym-package",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"title\": \"Standard Fitness Package\",\n//   \"description\": \"Access to gym equipment and group classes\",\n//   \"price\": 50000,\n//   \"durationDays\": 30,\n//   \"createdById\": 12\n// }\n\n// {\n//   \"title\": \"Premium Trainer Package\",\n//   \"description\": \"Includes personal trainer sessions\",\n//   \"price\": 150000,\n//   \"durationDays\": 60\n//   //\"createdById\": 2,\n   \n// }\n\n{\n  \"title\": \"Group Training Package\",\n  \"description\": \"Trainer-led group sessions for small groups\",\n  \"price\": 90000,\n  \"durationDays\": 45,\n  \"createdById\": 12\n}\n\n"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/v1/gym-packages",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"gym-packages"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get-all-packages",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\n//   \"name\": \"John Doe\",\n//   \"email\": \"john.doe@example.com\",\n//   \"password\": \"strongPassword123\",\n//   \"phone\": \"123-456-7890\",\n//   \"role\": \"TRAINER\",\n//   \"bio\": \"Experienced fitness trainer specializing in strength training.\",\n//   \"specialties\": [\"strength training\", \"nutrition\", \"cardio\"],\n//   \"yearsOfExp\": 5\n// }\n{\n  \"name\": \"Supcart\",\n  \"email\": \"supacart@gmail.com\",\n  \"password\": \"supacart\",\n  \"phone\": \"555-555-5555\",\n  \"role\": \"ADMIN\"\n}\n\n//Member \n// {\n//   \"name\": \"Jane Member\",\n//   \"email\": \"jane.member@example.com\",\n//   \"password\": \"securePassword456\",\n//   \"phone\": \"098-765-4321\",\n//   \"role\": \"MEMBER\",\n//   \"dateOfBirth\": \"1990-04-15T00:00:00.000Z\",\n//   \"weight\": 65.5,\n//   \"height\": 170.2\n// }\n\n\n\n"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/v1/gympackages",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"gympackages"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get-package-by-id",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "update-package-by-id",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:5000/api/v1/gympackages/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"gympackages",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "delete-package-by-id",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:5000/api/v1/gympackages/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"gympackages",
+								"1"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "auth",
+			"item": [
+				{
+					"name": "sign-in",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"supacart@gmail.com\",\n    \"password\": \"supacart\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/auth/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

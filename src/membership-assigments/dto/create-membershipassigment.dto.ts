@@ -1,0 +1,69 @@
+import { Transform, Expose, Type } from "class-transformer";
+import {
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsDateString,
+  IsEnum,
+  IsBoolean,
+  Min,
+} from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+
+export enum Status {
+  ACTIVE = "ACTIVE",
+  EXPIRED = "EXPIRED",
+}
+
+export class CreateMembershipAssignmentDto {
+  @Expose()
+  @IsNotEmpty()
+  @IsInt()
+  @ApiProperty({ example: 11 })
+  readonly memberId: number;
+
+  @Expose()
+  @IsNotEmpty()
+  @IsInt()
+  @ApiProperty({ example: 2 })
+  readonly packageId: number;
+
+  @Expose()
+  @IsNotEmpty()
+  @IsDateString()
+  @Transform(({ value }) => (value ? new Date(value).toISOString() : null))
+  @ApiProperty({ example: "2025-09-01T00:00:00.000Z", type: String, format: "date-time" })
+  readonly startDate: string;
+
+  @Expose()
+  @IsNotEmpty()
+  @IsDateString()
+  @Transform(({ value }) => (value ? new Date(value).toISOString() : null))
+  @ApiProperty({ example: "2025-12-01T00:00:00.000Z", type: String, format: "date-time" })
+  readonly endDate: string;
+
+  @Expose()
+  @IsOptional()
+  @IsEnum(Status)
+  @ApiPropertyOptional({ enum: Status, example: Status.ACTIVE })
+  readonly status?: Status;
+
+  @Expose()
+  @IsOptional()
+  @IsInt()
+  @ApiPropertyOptional({ example: 11 })
+  readonly trainerId?: number;
+
+  @Expose()
+  @IsOptional()
+  @IsBoolean()
+  @ApiPropertyOptional({ example: false })
+  readonly isDeleted?: boolean;
+
+  @Expose()
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @ApiPropertyOptional({ example: 10000, minimum: 0 })
+  readonly trainerRate?: number;
+}

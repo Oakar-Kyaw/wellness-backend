@@ -5,9 +5,12 @@ import { ConfigModule } from '@nestjs/config';
 import { UsersModule } from './users/users.module';
 import { PrismaModule } from './shared/prisma/prisma.module';
 import { AttendancesModule } from './attendances/attendances.module';
-import { GympackagesModule } from './gympackages/gympackages.module';
-import { MembershipassigmentsModule } from './membershipassigments/membershipassigments.module';
+import { GympackagesModule } from './gym-packages/gym-packages.module';
+import { MembershipassigmentsModule } from './membership-assigments/membership-assigments.module';
+import { AuthModule } from './auth/auth.module';
 import envConfig from 'config/envConfig';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthGuard } from './auth/authguard';
 
 @Module({
   imports: [
@@ -19,8 +22,16 @@ import envConfig from 'config/envConfig';
     PrismaModule,
     AttendancesModule,
     GympackagesModule,
-    MembershipassigmentsModule],
+    MembershipassigmentsModule,
+    AuthModule],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+    provide: APP_GUARD,
+    useClass: AuthGuard,
+  },
+
+  ],
 })
 export class AppModule {}

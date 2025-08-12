@@ -1,4 +1,4 @@
-import { ClassSerializerInterceptor, ConflictException, Injectable, NotFoundException, UseInterceptors } from '@nestjs/common';
+import { ClassSerializerInterceptor, ConflictException, Injectable, NotFoundException, UnauthorizedException, UseInterceptors } from '@nestjs/common';
 import { PrismaService } from 'src/shared/prisma/prisma.service';
 import { CreateUserWithProfileDto } from './dto/create-user.dto';
 import { UpdateUserWithProfileDto } from './dto/update-user.dto';
@@ -13,14 +13,10 @@ export class UsersService {
   ) {}
 
   async create(createUserDto: CreateUserWithProfileDto) {
-    const query = {
-      isDeleted: false,
-      email: createUserDto.email
-    }
-
+   
      // Check if email already exists
     const existingUser = await this.prisma.user.findUnique({
-      where: query,
+      where: { email: createUserDto.email },
     });
 
     if (existingUser) {
@@ -70,11 +66,8 @@ export class UsersService {
   }
 
  async findAll() {
-  const query = {
-      isDeleted: false,
-   }
   const users = await this.prisma.user.findMany({
-    where: query,
+    where: { isDeleted: false },
     orderBy: {
       id: "asc"
     },
@@ -89,7 +82,10 @@ export class UsersService {
           checkOut: true,
           status: true
         }
-      }
+      },
+      gymPackages: true,
+      trainerMemberships: true,
+      memberships: true
     },
   });
 
@@ -103,10 +99,13 @@ export class UsersService {
 
   async findOne(id: number) {
     const user = await this.prisma.user.findUnique({
-      where: { id },
+      where: { id , isDeleted: false },
       include: {
         trainerProfile: true,
         memberProfile: true,
+        gymPackages: true,
+        trainerMemberships: true,
+        memberships: true,
         attendance: {
           where: { isDeleted: false },
           select: {
@@ -130,7 +129,14 @@ export class UsersService {
     };
   }
 
-  async update(id: number, updateUserDto: UpdateUserWithProfileDto) {
+  async update(id: number, updateUserDto: UpdateUserWithProfileDto, req: Request) {
+         //console.log("req", req["user"])
+        const loginuser = await this.prisma.user.findUnique({
+          where: { id: req["user"]["id"] }
+        })
+       // console.log("login user", loginuser?.role === "MEMBER")
+      if(loginuser?.id != id && loginuser?.role != "ADMIN") throw new UnauthorizedException("You can't edit other user")
+      
     const userExists = await this.prisma.user.findUnique({
       where: { id },
       include: { trainerProfile: true, memberProfile: true },
@@ -161,7 +167,6 @@ export class UsersService {
             bio: updateUserDto.bio,
             specialties: updateUserDto.specialties || [],
             yearsOfExp: updateUserDto.yearsOfExp,
-            userId: id, // Not required, Prisma handles relation
           },
           update: {
             bio: updateUserDto.bio,
@@ -172,7 +177,6 @@ export class UsersService {
       };
 
       // If previously was member, optionally delete memberProfile or keep it?
-      // You may want to handle that logic here.
 
     } else if (updateUserDto.role?.toUpperCase() === 'MEMBER') {
       updatedData.memberProfile = {
@@ -180,8 +184,7 @@ export class UsersService {
           create: {
             dateOfBirth: updateUserDto.dateOfBirth,
             weight: updateUserDto.weight,
-            height: updateUserDto.height,
-            userId: id, // Prisma handles relation automatically, optional
+            height: updateUserDto.height
           },
           update: {
             dateOfBirth: updateUserDto.dateOfBirth,
@@ -192,7 +195,7 @@ export class UsersService {
       };
     }
 
-    return this.prisma.user.update({
+    const updateUser = await this.prisma.user.update({
       where: { id },
       data: updatedData,
       include: {
@@ -200,6 +203,10 @@ export class UsersService {
         memberProfile: true,
       },
     });
+    return {
+      message: "UPDATED_USER",
+      data: this.sanitize_user_data(updateUser)
+    }
   }
 
  async remove(id: number) {
@@ -225,22 +232,22 @@ export class UsersService {
     });
 
     // Soft-delete GymPackages created by user
-    await prisma.gymPackage.updateMany({
-      where: { createdById: id, isDeleted: false },
-      data: { isDeleted: true },
-    });
+    // await prisma.gymPackage.updateMany({
+    //   where: { createdById: id, isDeleted: false },
+    //   data: { isDeleted: true },
+    // });
 
     // Soft-delete MembershipAssignments where user is a member
     await prisma.membershipAssignment.updateMany({
-      where: { memberId: id, isDeleted: false },
+      where: { memberId: id },
       data: { isDeleted: true },
     });
 
     // Soft-delete MembershipAssignments where user is a trainer
-    await prisma.membershipAssignment.updateMany({
-      where: { trainerId: id, isDeleted: false },
-      data: { isDeleted: true },
-    });
+    // await prisma.membershipAssignment.updateMany({
+    //   where: { trainerId: id, isDeleted: false },
+    //   data: { isDeleted: true },
+    // });
 
     //sof-delete for attendances 
     await prisma.attendance.updateMany({
@@ -256,20 +263,12 @@ export class UsersService {
     const userDato = this.sanitize_user_data(deletedUser)
     return {
       message: "DELETE_USER_BY_ID",
-      data: deletedUser
+      data: userDato
     };
   });
  }
 
 
-  async search(word: string) {
-      const userExists = await this.prisma.user.findUnique({
-      where: { email: word }
-    })
-
-    if(userExists) return  
-
-  }
 
   sanitize_user_data(user){
     return plainToInstance(UserResponseDto, user)

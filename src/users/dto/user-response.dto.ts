@@ -13,6 +13,8 @@ import {
 } from 'class-validator';
 import { Role } from '@prisma/client';
 import { CreateAttendanceDto } from 'src/attendances/dto/create-attendance.dto';
+import { CreateGymPackageDto } from 'src/gym-packages/dto/create-gympackage.dto';
+import { CreateMembershipAssignmentDto } from 'src/membership-assigments/dto/create-membershipassigment.dto';
 
 export class UserResponseDto {
   @Expose()
@@ -87,6 +89,24 @@ export class UserResponseDto {
   @ValidateNested({ each: true })
   @Type(() => CreateAttendanceDto)
   readonly attendances?: CreateAttendanceDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateGymPackageDto)
+  readonly gymPackages?: CreateGymPackageDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateMembershipAssignmentDto)
+  readonly memberships?: CreateMembershipAssignmentDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateMembershipAssignmentDto)
+  readonly trainerMemberships?: CreateMembershipAssignmentDto[];  
   
   constructor(partial: Partial<UserResponseDto>) {
     Object.assign(this, partial);
