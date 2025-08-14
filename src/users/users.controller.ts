@@ -57,7 +57,7 @@ export class UsersController {
 
   @Serialize(UserByIdResponseDto)
   @Get(':id')
-  @ApiResponse({ status: 200, description: 'USER_BY_ID', type: UserListResponseDto })
+  @ApiResponse({ status: 200, description: 'USER_BY_ID', type: UserByIdResponseDto })
   @ApiResponse({
     status: 404,
     description: "No_Data",
