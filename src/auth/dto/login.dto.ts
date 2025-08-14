@@ -5,16 +5,16 @@ import { ApiProperty } from '@nestjs/swagger';
 export class LoginDto {
   @IsOptional()
   @IsString()
-  @ApiProperty({ example: 'supacart@gmail.com', required: false })
+  @ApiProperty({ example: 'admin@gmail.com', required: false })
   email?: string;
 
-  @IsOptional()
-  @IsString()
-  @ApiProperty({ example: '555-555-5555', required: false })
-  phone?: string;
+  // @IsOptional()
+  // @IsString()
+  // @ApiProperty({ example: '555-555-5555', required: false })
+  // phone?: string;
 
   @IsString()
   @MinLength(6)
-  @ApiProperty({ example: 'strongPassword123' })
+  @ApiProperty({ example: 'admin123' })
   password: string;
 }

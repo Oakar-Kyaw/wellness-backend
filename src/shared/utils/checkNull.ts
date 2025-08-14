@@ -1,3 +1,5 @@
+import { plainToInstance } from "class-transformer";
+
 export function getUpdateValue<T>(newValue: T | undefined, oldValue: T | null | undefined): T | null {
   if (newValue !== undefined) {
     // if newValue exists (even null), use it
@@ -8,4 +10,8 @@ export function getUpdateValue<T>(newValue: T | undefined, oldValue: T | null | 
     return null;
   }
   return oldValue;
+}
+
+export function sanitize_data(sanitize_data, data) {
+  return plainToInstance(sanitize_data, data)
 }

@@ -1,19 +1,42 @@
+// src/auth/dto/login-response.dto.ts
 import { ApiProperty } from "@nestjs/swagger";
-import { LoginDto } from "./login.dto";
+import { Expose, Type } from "class-transformer";
+
+export class LoginUserResponseDto {
+  @ApiProperty({ example: 12 })
+  @Expose()
+  id: number;
+
+  @ApiProperty({ example: 'Admin' })
+  @Expose()
+  name: string;
+
+  @ApiProperty({ example: 'admin@gmail.com' })
+  @Expose()
+  email: string;
+
+  @ApiProperty({ example: '555-555-5555' })
+  @Expose()
+  phone: string;
+}
 
 export class LoginResponseDto {
   @ApiProperty({ example: true })
+  @Expose()
   success: boolean;
 
   @ApiProperty({ example: 'Login Successful' })
+  @Expose()
   message: string;
 
-  @ApiProperty({ type: () => LoginDto })
-  data: LoginDto;
+  @ApiProperty({ type: () => LoginUserResponseDto })
+  @Expose()
+  @Type(() => LoginUserResponseDto) // ✅ ensures nested transformation
+  data: LoginUserResponseDto;
 
   @ApiProperty({
-    example:
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTIsIm5hbWUiOiJTdXBjYXJ0IiwiZW1haWwiOiJzdXBhY2FydEBnbWFpbC5jb20iLCJwaG9uZSI6IjU1NS01NTUtNTU1NSIsImlhdCI6MTc1NDk4MDY0Nn0.n3BdwbMiChc9LoZLTgr--m2o4_9AB29QWba3MrdfJUQ',
+    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
   })
+  @Expose()
   access_token: string;
 }

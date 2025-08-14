@@ -54,20 +54,19 @@ export class GympackagesService {
     const gymPackage = await this.prisma.gymPackage.create({
       data,
       include: {
-        assignments: true,
-        createdBy: {
-          select:{
-            id: true,
-            email: true,
-            name: true,
-            phone: true,
-            role: true
+        assignments: {
+          where: { isDeleted: false },
+          include: {
+            member: true,
+            trainer: true
           }
         },
+        createdBy: true
       },
     });
 
     return {
+      success: true,
       message: 'CREATED_GYM_PACKAGE',
       data: gymPackage,
     };
@@ -80,45 +79,19 @@ export class GympackagesService {
       include: {
         assignments: {
           where: { isDeleted: false },
-          select : {
-            id: true,
-            startDate: true,
-            endDate: true,
-            status: true,
-            isDeleted: true,
-            trainerRate: true,
-            member: {
-              select: {
-                id: true,
-                email: true,
-                phone: true,
-                name: true
-              }
-            },
-            trainer: {
-              select: {
-                id: true,
-                email: true,
-                phone: true,
-                name: true
-              }
-            }
-          },
+          include: {
+            member: true,
+            trainer: true
+          }
         },
         createdBy: {
           where: {isDeleted: false},
-          select:{
-            id: true,
-            email: true,
-            name: true,
-            phone: true,
-            role: true
-          }
         },
       },
     });
 
     return {
+      success: true,
       message: 'LIST_OF_GYM_PACKAGES',
       data: packages,
     };
@@ -129,41 +102,12 @@ export class GympackagesService {
       where: { id },
       include: {
         assignments: {
-          where: { isDeleted: false },
-          select : {
-            id: true,
-            startDate: true,
-            endDate: true,
-            status: true,
-            isDeleted: true,
-            trainerRate: true,
-            member: {
-              select: {
-                id: true,
-                email: true,
-                phone: true,
-                name: true
-              }
-            },
-            trainer: {
-              select: {
-                id: true,
-                email: true,
-                phone: true,
-                name: true
-              }
-            }
-          },
-        },
-        createdBy: {
-          select:{
-            id: true,
-            email: true,
-            name: true,
-            phone: true,
-            role: true
+          include: {
+            trainer: true,
+            member: true
           }
         },
+        createdBy: true,
       },
     });
 
@@ -172,6 +116,7 @@ export class GympackagesService {
     }
 
     return {
+      success: true,
       message: 'GYM_PACKAGE_BY_ID',
       data: gymPackage,
     };
@@ -206,21 +151,19 @@ export class GympackagesService {
       data,
       include: {
         assignments: {
-          where: { isDeleted: false }
-        },
-        createdBy: {
-          select: {
-            id: true,
-            name: true,
-            phone: true,
-            email: true
+          where: { isDeleted: false },
+          include: {
+             member: true,
+             trainer: true
           }
         },
+        createdBy: true
       },
     });
 
     return {
-      message: 'UPDATED_GYM_PACKAGE',
+      success: true,
+      message: 'UPDATED_GYM_PACKAGE_ID',
       data: updated,
     };
   }
@@ -250,7 +193,8 @@ export class GympackagesService {
     });
 
     return {
-      message: 'DELETED_GYM_PACKAGE',
+      success: true,
+      message: 'DELETED_GYM_PACKAGE_BY_ID',
       data: deleted,
     };
   }

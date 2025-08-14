@@ -63,5 +63,4 @@ export class CreateAttendanceDto {
     enum: AttendanceStatus,
   })
   readonly status?: AttendanceStatus;
-
 }

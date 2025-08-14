@@ -67,22 +67,8 @@ export class MembershipassigmentsService {
         trainerRate: createDto.trainerRate || null
       },
       include :{
-         member: {
-          select: {
-            id: true,
-            email: true,
-            phone: true,
-            name: true
-          }
-         },
-         trainer: {
-          select: {
-            id: true,
-            email: true,
-            phone: true,
-            name: true
-          }
-         }
+         member: true,
+         trainer: true
       }
     });
 
@@ -96,12 +82,13 @@ export class MembershipassigmentsService {
     const assignments = await this.prisma.membershipAssignment.findMany({
       where: { isDeleted: false },
       include: {
-        member: { select: { id: true, name: true, email: true, phone: true } },
-        package: { select:  { id: true, title: true, price: true, durationDays: true }},
-        trainer: { select: { id: true, name: true, email: true, phone: true } },
+        member: true,
+        package:true,
+        trainer: true,
       },
     });
     return {
+      success: true,
       message: 'LIST_OF_MEMBERSHIP_ASSIGNMENTS',
       data: assignments,
     };
@@ -111,9 +98,9 @@ export class MembershipassigmentsService {
     const assignment = await this.prisma.membershipAssignment.findUnique({
       where: { id },
       include: {
-        member: { select: { id: true, name: true, email: true, phone: true } },
-        package: {  select:  { id: true, title: true, price: true, durationDays: true, isDeleted: true }},
-        trainer: { where: { isDeleted: false }, select: { id: true, name: true, email: true, phone: true } },
+        member: true,
+        package: true,
+        trainer: true,
       },
     });
 
@@ -122,6 +109,7 @@ export class MembershipassigmentsService {
     }
 
     return {
+      success: true,
       message: 'MEMBERSHIP_ASSIGNMENT_BY_ID',
       data: assignment,
     };
@@ -156,13 +144,14 @@ export class MembershipassigmentsService {
       where: { id },
       data: updateData,
       include: {
-        member: { select: { id: true, name: true, email: true, phone: true } },
+        member: true,
         package: true,
-        trainer: { select: { id: true, name: true, email: true, phone: true } },
+        trainer: true
       },
     });
 
     return {
+      success: true,
       message: 'UPDATED_MEMBERSHIP_ASSIGNMENT',
       data: updated,
     };
@@ -183,6 +172,7 @@ export class MembershipassigmentsService {
     });
 
     return {
+      success: true,
       message: 'DELETED_MEMBERSHIP_ASSIGNMENT',
       data: deleted,
     };

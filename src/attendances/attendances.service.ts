@@ -41,17 +41,11 @@ export class AttendancesService {
         checkOut: createDto.checkOut,
         status: createDto.status,
       },
-      include: { user: {
-        select: {
-           id: true,
-           name: true,
-           phone: true,
-           email: true
-        }
-      } },
+      include: { user: true },
     });
 
     return {
+      success: true,
       message: 'CREATED_ATTENDANCE',
       data: attendance,
     };
@@ -60,17 +54,11 @@ export class AttendancesService {
   async findAll() {
     const attendances = await this.prisma.attendance.findMany({
       where: { isDeleted: false },
-      include: { user: {
-        select: {
-           id: true,
-           name: true,
-           phone: true,
-           email: true
-        }
-      } },
+      include: { user: true },
     });
 
     return {
+      success: true,
       message: 'LIST_OF_ATTENDANCES',
       data: attendances,
     };
@@ -79,14 +67,7 @@ export class AttendancesService {
   async findOne(id: number) {
     const attendance = await this.prisma.attendance.findUnique({
       where: { id },
-      include: { user: {
-        select: {
-           id: true,
-           name: true,
-           phone: true,
-           email: true
-        }
-      } },
+      include: { user: true },
     });
 
     if (!attendance || attendance.isDeleted) {
@@ -94,6 +75,7 @@ export class AttendancesService {
     }
 
     return {
+      success: true,
       message: 'ATTENDANCE_BY_ID',
       data: attendance,
     };
@@ -117,17 +99,11 @@ export class AttendancesService {
         checkOut: getUpdateValue(updateDto?.checkOut, exists.checkOut),
         updatedAt: moment().tz("Asia/Yangon").format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
       },
-      include: { user: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          phone: true
-        }
-      } },
+      include: { user: true },
     });
 
     return {
+      success: true,
       message: 'UPDATED_ATTENDANCE',
       data: updated,
     };
@@ -147,6 +123,7 @@ export class AttendancesService {
     });
 
     return {
+      success: true,
       message: 'DELETED_ATTENDANCE',
       data: deleted,
     };

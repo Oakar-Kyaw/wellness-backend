@@ -1,93 +1,139 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Expose, Type } from 'class-transformer';
 import { AttendanceStatus } from './create-attendance.dto';
+import { IUserInfoDto } from 'src/users/dto/user-response.dto';
 
-export class UserDto {
-  @ApiProperty({ example: 10 })
-  id: number;
-
-  @ApiProperty({ example: 'Jane Member' })
-  name: string;
-
-  @ApiProperty({ example: '098-765-4321' })
-  phone: string;
-
-  @ApiProperty({ example: 'jane.member@example.com' })
-  email: string;
-}
-
-export class AttendanceDto {
+// Individual Attendance info DTO
+export class IAttendanceInfoDto {
   @ApiProperty({ example: 2 })
+  @Expose()
   id: number;
 
   @ApiProperty({ example: 10 })
+  @Expose()
   userId: number;
 
   @ApiProperty({ example: '2025-08-11T00:00:00.000Z' })
+  @Expose()
   date: string;
 
   @ApiProperty({ example: '08:30:00' })
+  @Expose()
   checkIn: string;
 
   @ApiProperty({ example: '17:00:00' })
+  @Expose()
   checkOut: string;
 
   @ApiProperty({ example: `${AttendanceStatus.ABSENT} | ${AttendanceStatus.EXCUSED} | ${AttendanceStatus.LATE} | ${AttendanceStatus.PRESENT}` })
+  @Expose()
   status: string;
 
   @ApiProperty({ example: '2025-08-10T09:48:07.460Z' })
+  @Expose()
   createdAt: string;
 
   @ApiProperty({ example: '2025-08-10T10:27:52.427Z' })
+  @Expose()
   updatedAt: string;
 
   @ApiProperty({ example: false })
+  @Expose()
   isDeleted: boolean;
 
-  @ApiProperty({ type: () => UserDto })
-  user: UserDto;
+  @ApiProperty({ type: () => IUserInfoDto })
+  @Expose()
+  @Type(() => IUserInfoDto)
+  user: IUserInfoDto;
 }
 
-export class AttendanceListResponseDto {
+//expose for other model
+export class IAttendanceResponseDto {
+   @ApiProperty({ example: 2 })
+  @Expose()
+  id: number;
+
+  @ApiProperty({ example: 10 })
+  @Expose()
+  userId: number;
+
+  @ApiProperty({ example: '2025-08-11T00:00:00.000Z' })
+  @Expose()
+  date: string;
+
+  @ApiProperty({ example: '08:30:00' })
+  @Expose()
+  checkIn: string;
+
+  @ApiProperty({ example: '17:00:00' })
+  @Expose()
+  checkOut: string;
+
+  @ApiProperty({ example: `${AttendanceStatus.ABSENT} | ${AttendanceStatus.EXCUSED} | ${AttendanceStatus.LATE} | ${AttendanceStatus.PRESENT}` })
+  @Expose()
+  status: string;
+
+  @ApiProperty({ example: false })
+  @Expose()
+  isDeleted: boolean;
+}
+// Generic base response
+class BaseAttendanceResponseDto<T> {
   @ApiProperty({ example: true })
+  @Expose()
   success: boolean;
 
+  @ApiProperty({ example: 'MESSAGE_HERE' })
+  @Expose()
+  message: string;
+
+  @ApiProperty({ type: () => Object })
+  @Expose()
+  data: T;
+}
+
+// Responses
+export class AttendanceListResponseDto extends BaseAttendanceResponseDto<IAttendanceInfoDto[]> {
   @ApiProperty({ example: 'LIST_OF_ATTENDANCES' })
-  message: string;
+  message: string = 'LIST_OF_ATTENDANCES';
 
-  @ApiProperty({ type: () => [AttendanceDto] })
-  data: AttendanceDto[];
+  @ApiProperty({ type: () => [IAttendanceInfoDto] })
+  @Type(() => IAttendanceInfoDto)
+  declare data: IAttendanceInfoDto[];
 }
 
-export class CreateAttendanceResponseDto {
-  @ApiProperty({ example: true })
-  success: boolean;
-
+export class CreateAttendanceResponseDto extends BaseAttendanceResponseDto<IAttendanceInfoDto> {
   @ApiProperty({ example: 'CREATED_ATTENDANCE' })
-  message: string;
+  message: string = 'CREATED_ATTENDANCE';
 
-  @ApiProperty({ type: () => AttendanceDto })
-  data: AttendanceDto;
+  @ApiProperty({ type: () => IAttendanceInfoDto })
+  @Type(() => IAttendanceInfoDto)
+  declare data: IAttendanceInfoDto;
 }
 
-export class AttendanceByIDResponseDto {
-  @ApiProperty({ example: true })
-  success: boolean;
-
+export class AttendanceByIDResponseDto extends BaseAttendanceResponseDto<IAttendanceInfoDto> {
   @ApiProperty({ example: 'ATTENDANCE_BY_ID' })
-  message: string;
+  message: string = 'ATTENDANCE_BY_ID';
 
-  @ApiProperty({ type: () => AttendanceDto })
-  data: AttendanceDto;
+  @ApiProperty({ type: () => IAttendanceInfoDto })
+  @Type(() => IAttendanceInfoDto)
+  declare data: IAttendanceInfoDto;
 }
 
-
-export class UpdateAttendanceByIDResponseDto extends AttendanceByIDResponseDto {
+export class UpdateAttendanceByIDResponseDto extends BaseAttendanceResponseDto<IAttendanceInfoDto> {
   @ApiProperty({ example: 'UPDATED_ATTENDANCE' })
   message: string = 'UPDATED_ATTENDANCE';
+
+  @ApiProperty({ type: () => IAttendanceInfoDto })
+  @Type(() => IAttendanceInfoDto)
+  declare data: IAttendanceInfoDto;
 }
 
-export class DeleteAttendanceByIDResponseDto extends AttendanceByIDResponseDto {
+export class DeleteAttendanceByIDResponseDto extends BaseAttendanceResponseDto<IAttendanceInfoDto> {
   @ApiProperty({ example: 'DELETED_ATTENDANCE' })
-  message: string = 'DELETE_ATTENDANCE';
-}
+  message: string = 'DELETED_ATTENDANCE';
 
+  @ApiProperty({ type: () => IAttendanceInfoDto })
+  @Type(() => IAttendanceInfoDto)
+  declare data: IAttendanceInfoDto;
+}

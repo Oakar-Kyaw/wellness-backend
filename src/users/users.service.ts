@@ -58,10 +58,10 @@ export class UsersService {
         memberProfile: true,
       },
     });
-    const userDto = this.sanitize_user_data(user)
     return {
+      success: true,
       message: "CREATED_USER",
-      data: userDto
+      data: user
    }
   }
 
@@ -75,25 +75,18 @@ export class UsersService {
       trainerProfile: true,
       memberProfile: true,
       attendance: {
-        where: { isDeleted: false },
-        select: {
-          id: true,
-          checkIn: true,
-          checkOut: true,
-          status: true
-        }
+        where: { isDeleted: false }
       },
       gymPackages: true,
       trainerMemberships: true,
       memberships: true
     },
   });
-
-  const sanitizedUsers = users.map(user => this.sanitize_user_data(user));
-
+  console.log("datauser", users)
     return {
+      success: true,
       message: 'LIST_OF_ALL_USERS',
-      data: sanitizedUsers,
+      data: users,
     };
   }
 
@@ -107,13 +100,7 @@ export class UsersService {
         trainerMemberships: true,
         memberships: true,
         attendance: {
-          where: { isDeleted: false },
-          select: {
-            id: true,
-            checkIn: true,
-            checkOut: true,
-            status: true
-          }
+          where: { isDeleted: false }
       }
       },
     });
@@ -121,11 +108,10 @@ export class UsersService {
     if (!user) {
       throw new NotFoundException(`User with ID ${id} not found`);
     }
-
-    const userDto = this.sanitize_user_data(user)
     return {
+      success: true,
       message: 'USER_BY_ID',
-      data: userDto,
+      data: user,
     };
   }
 
@@ -204,8 +190,9 @@ export class UsersService {
       },
     });
     return {
+      success: true,
       message: "UPDATED_USER",
-      data: this.sanitize_user_data(updateUser)
+      data: updateUser 
     }
   }
 
@@ -260,17 +247,12 @@ export class UsersService {
       data: { isDeleted: true },
     });
 
-    const userDato = this.sanitize_user_data(deletedUser)
     return {
+      success: true,
       message: "DELETE_USER_BY_ID",
-      data: userDato
+      data: deletedUser
     };
   });
  }
 
-
-
-  sanitize_user_data(user){
-    return plainToInstance(UserResponseDto, user)
-  }
 }

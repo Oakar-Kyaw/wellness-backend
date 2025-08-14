@@ -1,89 +1,155 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Expose, Type } from 'class-transformer';
+import { IMembershipAssignmentInfoDto } from 'src/membership-assigments/dto/membership-assignment-response.dto';
+import { IUserInfoDto } from 'src/users/dto/user-response.dto';
 
-export class MembershipAssignmentResponseDto {
+export class GymPackageResponseWithRelationsDto {
   @ApiProperty({ example: 1 })
+  @Expose()
   id: number;
 
-  @ApiProperty({ example: 11 })
-  memberId: number;
-
-  @ApiProperty({ example: 2 })
-  packageId: number;
-
-  @ApiProperty({ example: '2025-09-01T00:00:00.000Z' })
-  startDate: string;
-
-  @ApiProperty({ example: '2025-12-01T00:00:00.000Z' })
-  endDate: string;
-
-  @ApiProperty({ example: 'ACTIVE' })
-  status: string;
-
-  @ApiProperty({ example: 11, nullable: true })
-  trainerId?: number;
-
-  @ApiProperty({ example: false })
-  isDeleted: boolean;
-
-  @ApiProperty({ example: 10000, nullable: true })
-  trainerRate?: number;
-}
-
-export class GymPackageResponseDto {
-  @ApiProperty({ example: 1 })
-  id: number;
-
-  @ApiProperty({ example: 'Premium Fitness Package' })
+  @ApiProperty({ example: 'Group Package' })
+  @Expose()
   title: string;
 
-  @ApiProperty({ example: 'Full access to gym and classes for 3 months', required: false })
+  @ApiProperty({ example: 'Trainer-led group sessions for small groups', nullable: true })
+  @Expose()
   description?: string;
 
-  @ApiProperty({ example: 299 })
+  @ApiProperty({ example: 90000 })
+  @Expose()
   price: number;
 
-  @ApiProperty({ example: 90 })
+  @ApiProperty({ example: 75 })
+  @Expose()
   durationDays: number;
 
-  @ApiProperty({ example: 5, nullable: true })
+  @ApiProperty({ example: '2025-08-12T07:38:22.457Z' })
+  @Expose()
+  createdAt: string;
+
+  @ApiProperty({ example: '2025-08-12T11:36:49.204Z' })
+  @Expose()
+  updatedAt: string;
+
+  @ApiProperty({ example: 4, nullable: true })
+  @Expose()
   createdById?: number;
 
-  @ApiProperty({ example: false })
+  @ApiProperty({ example: `${false} | ${true}` })
+  @Expose()
   isDeleted: boolean;
 
-  @ApiProperty({ type: () => [MembershipAssignmentResponseDto], required: false })
-  assignments?: MembershipAssignmentResponseDto[];
+  @ApiProperty({ type: () => [IMembershipAssignmentInfoDto], nullable: true })
+  @Expose()
+  @Type(() => IMembershipAssignmentInfoDto)
+  assignments?: IMembershipAssignmentInfoDto[];
+
+  @ApiProperty({ type: () => IUserInfoDto, nullable: true })
+  @Expose()
+  @Type(() => IUserInfoDto)
+  createdBy?: IUserInfoDto;
 }
 
-export class CreateGymPackageResponseDto {
-  @ApiProperty({ example: true })
-  success: boolean;
+//expose for other model
+export class IGymPackageResponse {
+   @ApiProperty({ example: 1 })
+  @Expose()
+  id: number;
 
-  @ApiProperty({ example: 'CREATED_GYM_PACKAGE' })
-  message: string;
+  @ApiProperty({ example: 'Family Package' })
+  @Expose()
+  title: string;
 
-  @ApiProperty({ type: () => GymPackageResponseDto })
-  data: GymPackageResponseDto;
-}
+  @ApiProperty({ example: 'Trainer-led group sessions for family groups', nullable: true })
+  @Expose()
+  description?: string;
 
+  @ApiProperty({ example: 90000 })
+  @Expose()
+  price: number;
 
-export class UpdateGymPackageResponseDto extends CreateGymPackageResponseDto {
-  @ApiProperty({ example: 'UPDATED_GYM_PACKAGE' })
-  message: string = 'UPDATED_GYM_PACKAGE';
-}
+  @ApiProperty({ example: 65 })
+  @Expose()
+  durationDays: number;
 
-export class DeleteGymPackageResponseDto extends CreateGymPackageResponseDto {
-  @ApiProperty({ example: 'DELETED_GYM_PACKAGE' })
-  message: string = 'DELETED_GYM_PACKAGE';
+  @ApiProperty({ example: `${false} | ${true}` })
+  @Expose()
+  isDeleted: boolean;
 }
 
 export class GymPackageListResponseDto {
   @ApiProperty({ example: true })
+  @Expose()
   success: boolean;
 
   @ApiProperty({ example: 'LIST_OF_GYM_PACKAGES' })
+  @Expose()
   message: string;
 
-  @ApiProperty({ type: () => [GymPackageResponseDto] })
-  data: GymPackageResponseDto[];
+  @ApiProperty({ type: () => [GymPackageResponseWithRelationsDto] })
+  @Expose()
+  @Type(() => GymPackageResponseWithRelationsDto)
+  data: GymPackageResponseWithRelationsDto[];
 }
+
+export class CreatedGymPackageResponseDto {
+  @ApiProperty({ example: true })
+  @Expose()
+  success: boolean;
+
+  @ApiProperty({ example: 'CREATED_GYM_PACKAGE' })
+  @Expose()
+  message: string;
+
+  @ApiProperty({ type: () => GymPackageResponseWithRelationsDto })
+  @Expose()
+  @Type(() => GymPackageResponseWithRelationsDto)
+  data: GymPackageResponseWithRelationsDto;
+}
+
+export class GymPackageByIDResponseDto {
+  @ApiProperty({ example: true })
+  @Expose()
+  success: boolean;
+
+  @ApiProperty({ example: 'GYM_PACKAGE_BY_ID' })
+  @Expose()
+  message: string;
+
+  @ApiProperty({ type: () => GymPackageResponseWithRelationsDto })
+  @Expose()
+  @Type(() => GymPackageResponseWithRelationsDto)
+  data: GymPackageResponseWithRelationsDto;
+}
+
+export class UpdateGymPackageByIDResponseDto {
+  @ApiProperty({ example: true })
+  @Expose()
+  success: boolean;
+
+  @ApiProperty({ example: 'UPDATE_GYM_PACKAGE_BY_ID' })
+  @Expose()
+  message: string;
+
+  @ApiProperty({ type: () => GymPackageResponseWithRelationsDto })
+  @Expose()
+  @Type(() => GymPackageResponseWithRelationsDto)
+  data: GymPackageResponseWithRelationsDto;
+}
+
+export class DeleteGymPackageByIDResponseDto {
+  @ApiProperty({ example: true })
+  @Expose()
+  success: boolean;
+
+  @ApiProperty({ example: 'DELETE_GYM_PACKAGE_BY_ID' })
+  @Expose()
+  message: string;
+
+  @ApiProperty({ type: () => GymPackageResponseWithRelationsDto })
+  @Expose()
+  @Type(() => GymPackageResponseWithRelationsDto)
+  data: GymPackageResponseWithRelationsDto;
+}
+

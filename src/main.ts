@@ -1,14 +1,14 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './shared/exception/http.exception';
-import { ResponseInterceptor } from './shared/interceptor/response.interceptor';
+//import { ResponseInterceptor } from './shared/interceptor/response.interceptor';
 import { ValidationPipe, BadRequestException } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   //custom request response exception
-  app.useGlobalInterceptors(new ResponseInterceptor());
+ // app.useGlobalInterceptors(new ResponseInterceptor());
   //for all undefined routes and custom http exception
   app.useGlobalFilters(
     new HttpExceptionFilter()
@@ -32,6 +32,17 @@ async function bootstrap() {
     .setTitle('Gym Backend API')
     .setDescription('API For Gym Backend')
     .setVersion('1.0')
+     .addBearerAuth(
+        {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          name: 'Authorization',
+          description: 'Enter JWT token',
+          in: 'header',
+        },
+        'access-token', 
+      )
     .addServer('http://localhost:5000/', 'Local environment')
     .addServer('https://xxxxx.com/', 'Staging')
     .addServer('https://xxxxx.com/', 'Production')
