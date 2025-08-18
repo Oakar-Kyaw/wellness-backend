@@ -12,13 +12,11 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Role } from '@prisma/client';
-import { CreateAttendanceDto } from 'src/attendances/dto/create-attendance.dto';
-import { CreateGymPackageDto } from 'src/gym-packages/dto/create-gympackage.dto';
-import { CreateMembershipAssignmentDto } from 'src/membership-assigments/dto/create-membershipassigment.dto';
+import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
 import { ApiProperty } from '@nestjs/swagger';
-import { IAttendanceInfoDto, IAttendanceResponseDto } from 'src/attendances/dto/attendance-response.dto';
-import { IGymPackageResponse } from 'src/gym-packages/dto/gym-package-response.dto';
-import { IMembershipAssignmentInfoDto } from 'src/membership-assigments/dto/membership-assignment-response.dto';
+import { IAttendanceResponseDto } from '../../attendances/dto/attendance-response.dto';
+import { IGymPackageResponse } from '../../gym-packages/dto/gym-package-response.dto';
+import { IMembershipAssignmentInfoDto } from '../../membership-assigments/dto/membership-assignment-response.dto';
 
 
 class MemberProfileResponseDto {

@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { AttendanceStatus } from './create-attendance.dto';
-import { IUserInfoDto } from 'src/users/dto/user-response.dto';
+import { IUserInfoDto } from '../../users/dto/user-response.dto';
 
 // Individual Attendance info DTO
 export class IAttendanceInfoDto {

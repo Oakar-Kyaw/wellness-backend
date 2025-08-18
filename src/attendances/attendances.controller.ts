@@ -4,8 +4,8 @@ import { CreateAttendanceDto } from './dto/create-attendance.dto';
 import { UpdateAttendanceDto } from './dto/update-attendance.dto';
 import { ApiBody, ApiExtraModels, ApiNotFoundResponse, ApiResponse } from '@nestjs/swagger';
 import { AttendanceByIDResponseDto, AttendanceListResponseDto, CreateAttendanceResponseDto, DeleteAttendanceByIDResponseDto, UpdateAttendanceByIDResponseDto } from './dto/attendance-response.dto';
-import { Serialize } from 'src/shared/interceptor/response.interceptor';
-import { ExistedDataResponseDto, NotFoundResponseDto, ServerErrorResponseDto } from 'src/shared/interceptor/error-response.dto';
+import { Serialize } from '../shared/interceptor/response.interceptor';
+import { ExistedDataResponseDto, NotFoundResponseDto, ServerErrorResponseDto } from '../shared/interceptor/error-response.dto';
 
 @ApiExtraModels(CreateAttendanceDto, UpdateAttendanceDto)
 @Controller('api/v1/attendances')

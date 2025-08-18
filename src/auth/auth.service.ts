@@ -1,10 +1,7 @@
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import envConfig from 'config/envConfig';
-import { PrismaService } from 'src/shared/prisma/prisma.service';
-import { comparePassword } from 'src/shared/utils/hash';
-import { LoginResponseDto } from './dto/login-response.dto';
-import { sanitize_data } from 'src/shared/utils/checkNull';
+import { PrismaService } from '../shared/prisma/prisma.service';
+import { comparePassword } from '../shared/utils/hash';
 
 @Injectable()
 export class AuthService {

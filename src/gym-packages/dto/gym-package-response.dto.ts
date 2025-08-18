@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import { IMembershipAssignmentInfoDto } from 'src/membership-assigments/dto/membership-assignment-response.dto';
-import { IUserInfoDto } from 'src/users/dto/user-response.dto';
+import { IMembershipAssignmentInfoDto } from '../../membership-assigments/dto/membership-assignment-response.dto';
+import { IUserInfoDto } from '../../users/dto/user-response.dto';
 
 export class GymPackageResponseWithRelationsDto {
   @ApiProperty({ example: 1 })

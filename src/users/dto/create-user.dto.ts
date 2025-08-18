@@ -15,10 +15,10 @@ import {
   ValidateNested,
 } from "class-validator";
 import { Role } from "@prisma/client";
-import { CreateAttendanceDto } from "src/attendances/dto/create-attendance.dto";
+import { CreateAttendanceDto } from "../../attendances/dto/create-attendance.dto";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { CreateMembershipAssignmentDto } from "src/membership-assigments/dto/create-membershipassigment.dto";
-import { CreateGymPackageDto } from "src/gym-packages/dto/create-gympackage.dto";
+import { CreateMembershipAssignmentDto } from "../../membership-assigments/dto/create-membershipassigment.dto";
+import { CreateGymPackageDto } from "../../gym-packages/dto/create-gympackage.dto";
 
 export class CreateUserWithProfileDto {
   // -------- User Base --------

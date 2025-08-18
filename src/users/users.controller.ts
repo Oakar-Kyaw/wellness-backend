@@ -14,12 +14,11 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserWithProfileDto } from './dto/create-user.dto';
 import { UpdateUserWithProfileDto } from './dto/update-user.dto';
-import { AuthGuard } from 'src/auth/authguard';
-import { Public } from 'src/shared/decorators/public.decorator';
+import { Public } from '../shared/decorators/public.decorator';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody } from '@nestjs/swagger';
-import { Serialize } from 'src/shared/interceptor/response.interceptor';
+import { Serialize } from '../shared/interceptor/response.interceptor';
 import { CreatedUserResponseDto, DeletedUserResponseDto, UpdatedUserResponseDto, UserByIdResponseDto, UserListResponseDto, UserResponseDto } from './dto/user-response.dto';
-import { ExistedDataResponseDto, NotFoundResponseDto, ServerErrorResponseDto, UnauthorizeResponseDto } from 'src/shared/interceptor/error-response.dto';
+import { ExistedDataResponseDto, NotFoundResponseDto, ServerErrorResponseDto, UnauthorizeResponseDto } from '../shared/interceptor/error-response.dto';
 
 @ApiTags('Users')
 @Controller('api/v1/users')

@@ -8,7 +8,7 @@ import { AttendancesModule } from './attendances/attendances.module';
 import { GympackagesModule } from './gym-packages/gym-packages.module';
 import { MembershipassigmentsModule } from './membership-assigments/membership-assigments.module';
 import { AuthModule } from './auth/auth.module';
-import envConfig from 'config/envConfig';
+import envConfig from '../config/envConfig';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './auth/authguard';
 

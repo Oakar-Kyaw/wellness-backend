@@ -1,0 +1,139 @@
+@startuml Gym Management System ERD
+
+!theme plain
+skinparam linetype ortho
+skinparam backgroundColor #FEFEFE
+skinparam entity {
+  BackgroundColor #E8F4FD
+  BorderColor #2E86C1
+  FontColor #1B4F72
+}
+
+entity "User" as user {
+  * **id** : int <<PK>>
+  --
+  * **email** : string <<UK>>
+  --
+  * name : string
+  --
+  * password : string
+  --
+  * phone : string
+  --
+  * role : enum
+  --
+  * createdAt : datetime
+  --
+  * updatedAt : datetime
+  --
+  * isDeleted : boolean
+}
+
+entity "MemberProfile" as member_profile {
+  * **id** : int <<PK>>
+  --
+  * **userId** : int <<FK>> <<UK>>
+  --
+  dateOfBirth : datetime
+  --
+  weight : float
+  --
+  height : float
+  --
+  * isDeleted : boolean
+}
+
+entity "TrainerProfile" as trainer_profile {
+  * **id** : int <<PK>>
+  --
+  * **userId** : int <<FK>> <<UK>>
+  --
+  bio : string
+  --
+  * specialties : string[]
+  --
+  yearsOfExp : int
+  --
+  * isDeleted : boolean
+}
+
+entity "GymPackage" as gym_package {
+  * **id** : int <<PK>>
+  --
+  * title : string
+  --
+  description : string
+  --
+  * price : int
+  --
+  * durationDays : int
+  --
+  * createdAt : datetime
+  --
+  * updatedAt : datetime
+  --
+  createdById : int <<FK>>
+  --
+  * isDeleted : boolean
+}
+
+entity "MembershipAssignment" as membership_assignment {
+  * **id** : int <<PK>>
+  --
+  * **memberId** : int <<FK>>
+  --
+  * **packageId** : int <<FK>>
+  --
+  trainerId : int <<FK>>
+  --
+  * startDate : datetime
+  --
+  * endDate : datetime
+  --
+  * status : enum
+  --
+  trainerRate : int
+  --
+  * createdAt : datetime
+  --
+  * updatedAt : datetime
+  --
+  * isDeleted : boolean
+}
+
+entity "Attendance" as attendance {
+  * **id** : int <<PK>>
+  --
+  * **userId** : int <<FK>>
+  --
+  * **date** : datetime <<UK>>
+  --
+  checkIn : string
+  --
+  checkOut : string
+  --
+  * status : enum
+  --
+  * createdAt : datetime
+  --
+  * updatedAt : datetime
+  --
+  * isDeleted : boolean
+}
+
+' Relationships
+user ||--o| member_profile : "has"
+user ||--o| trainer_profile : "has"
+user ||--o{ gym_package : "creates"
+user ||--o{ membership_assignment : "member"
+user ||--o{ membership_assignment : "trainer"
+gym_package ||--o{ membership_assignment : "assigned to"
+user ||--o{ attendance : "records"
+
+' Notes for combined unique constraints
+note right of attendance : Combined UK:\nuserId + date
+
+' Legend
+note top of user : **Legend:**\n* Required field\n**PK** = Primary Key\n**FK** = Foreign Key\n**UK** = Unique Key
+
+@enduml

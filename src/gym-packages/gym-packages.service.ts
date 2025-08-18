@@ -6,10 +6,10 @@ import {
   Request,
   UnauthorizedException,
 } from '@nestjs/common';
-import { PrismaService } from 'src/shared/prisma/prisma.service';
+import { PrismaService } from '../shared/prisma/prisma.service';
 import { CreateGymPackageDto } from './dto/create-gympackage.dto';
 import { UpdateGympackageDto } from './dto/update-gympackage.dto';
-import { getUpdateValue } from 'src/shared/utils/checkNull';
+import { getUpdateValue } from '../shared/utils/checkNull';
 import moment from 'moment-timezone';
 
 @Injectable()

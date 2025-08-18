@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
-import { PrismaModule } from 'src/shared/prisma/prisma.module';
+import { PrismaModule } from '../shared/prisma/prisma.module';
 import { JwtModule } from '@nestjs/jwt';
-import envConfig from 'config/envConfig';
+import envConfig from '../../config/envConfig';
 
 @Module({
   imports: [PrismaModule, JwtModule.register({

@@ -3,11 +3,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaService } from 'src/shared/prisma/prisma.service';
+import { PrismaService } from '../shared/prisma/prisma.service';
 import { CreateAttendanceDto } from './dto/create-attendance.dto';
 import { UpdateAttendanceDto } from './dto/update-attendance.dto';
 import moment from 'moment-timezone';
-import { getUpdateValue } from 'src/shared/utils/checkNull';
+import { getUpdateValue } from '../shared/utils/checkNull';
 
 @Injectable()
 export class AttendancesService {
@@ -16,7 +16,7 @@ export class AttendancesService {
   async create(createDto: CreateAttendanceDto) {
     const userExists = await this.prisma.user.findUnique({
       where: {
-        id: createDto.userId
+        id: createDto.userId,
       }
     })
     if(!userExists) throw new NotFoundException(`User with ID ${createDto.userId} not found`)
@@ -47,7 +47,12 @@ export class AttendancesService {
     return {
       success: true,
       message: 'CREATED_ATTENDANCE',
-      data: attendance,
+      data: {
+        ...attendance,
+        date: attendance.date.toISOString(),
+        createdAt: attendance.createdAt.toISOString(),
+        updatedAt: attendance.updatedAt.toISOString(),
+      },
     };
   }
 
@@ -125,7 +130,12 @@ export class AttendancesService {
     return {
       success: true,
       message: 'DELETED_ATTENDANCE',
-      data: deleted,
+      data: {
+        ...deleted,
+        date: deleted.date.toISOString(),
+        createdAt: deleted.createdAt.toISOString(),
+        updatedAt: deleted.updatedAt.toISOString(),
+      },
     };
   }
 }

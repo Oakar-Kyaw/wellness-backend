@@ -4,11 +4,11 @@ import {
   NotFoundException,
   UnauthorizedException
 } from '@nestjs/common';
-import { PrismaService } from 'src/shared/prisma/prisma.service';
+import { PrismaService } from '../shared/prisma/prisma.service';
 import { CreateMembershipAssignmentDto } from './dto/create-membershipassigment.dto';
 import { UpdateMembershipassigmentDto } from './dto/update-membershipassigment.dto';
 import moment from 'moment-timezone';
-import { getUpdateValue } from 'src/shared/utils/checkNull';
+import { getUpdateValue } from '../shared/utils/checkNull';
 
 @Injectable()
 export class MembershipassigmentsService {

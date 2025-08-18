@@ -1,10 +1,10 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
-import { Public } from 'src/shared/decorators/public.decorator';
+import { Public } from '../shared/decorators/public.decorator';
 import { ApiBody, ApiResponse } from '@nestjs/swagger';
 import { LoginResponseDto } from './dto/login-response.dto';
-import { Serialize } from 'src/shared/interceptor/response.interceptor';
+import { Serialize } from '../shared/interceptor/response.interceptor';
 
 @Controller('api/auth')
 export class AuthController {

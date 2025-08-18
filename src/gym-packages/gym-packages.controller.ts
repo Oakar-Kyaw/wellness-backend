@@ -10,8 +10,8 @@ import {
   UpdateGymPackageByIDResponseDto,
 } from './dto/gym-package-response.dto';
 import { ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Serialize } from 'src/shared/interceptor/response.interceptor';
-import { ExistedDataResponseDto, NotFoundResponseDto, ServerErrorResponseDto, UnauthorizeResponseDto } from 'src/shared/interceptor/error-response.dto';
+import { Serialize } from '../shared/interceptor/response.interceptor';
+import { ExistedDataResponseDto, NotFoundResponseDto, ServerErrorResponseDto, UnauthorizeResponseDto } from '../shared/interceptor/error-response.dto';
 
 @ApiTags('gym-packages')
 @Controller('/api/v1/gym-packages')

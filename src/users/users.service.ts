@@ -1,10 +1,8 @@
 import { ClassSerializerInterceptor, ConflictException, Injectable, NotFoundException, UnauthorizedException, UseInterceptors } from '@nestjs/common';
-import { PrismaService } from 'src/shared/prisma/prisma.service';
+import { PrismaService } from '../shared/prisma/prisma.service';
 import { CreateUserWithProfileDto } from './dto/create-user.dto';
 import { UpdateUserWithProfileDto } from './dto/update-user.dto';
-import { hashedPassword } from 'src/shared/utils/hash';
-import { plainToInstance } from 'class-transformer';
-import { UserResponseDto } from './dto/user-response.dto';
+import { hashedPassword } from '../shared/utils/hash';
 
 @Injectable()
 export class UsersService {

@@ -10,8 +10,8 @@ import {
   GetMembershipAssignmentByIDResponseDto,
 } from './dto/membership-assignment-response.dto'; // adjust path if needed
 import { ApiResponse, ApiTags, ApiBody, ApiParam } from '@nestjs/swagger';
-import { ExistedDataResponseDto, ServerErrorResponseDto, UnauthorizeResponseDto } from 'src/shared/interceptor/error-response.dto';
-import { Serialize } from 'src/shared/interceptor/response.interceptor';
+import { ExistedDataResponseDto, ServerErrorResponseDto, UnauthorizeResponseDto } from '../shared/interceptor/error-response.dto';
+import { Serialize } from '../shared/interceptor/response.interceptor';
 
 @ApiTags('Membership Assignments')
 @Controller('api/v1/membership-assigments')
@@ -83,7 +83,7 @@ export class MembershipassigmentsController {
   })
   @ApiResponse({
     status: 401,
-    description: "You cannot create package",
+    description: "You cannot update package",
     type: UnauthorizeResponseDto,
   })
   @ApiResponse({

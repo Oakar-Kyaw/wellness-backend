@@ -9,7 +9,7 @@ import {
   ValidateNested,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { CreateMembershipAssignmentDto } from "src/membership-assigments/dto/create-membershipassigment.dto";
+import { CreateMembershipAssignmentDto } from "../../membership-assigments/dto/create-membershipassigment.dto";
 
 export class CreateGymPackageDto {
   @Expose()

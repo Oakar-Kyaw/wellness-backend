@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MembershipassigmentsService } from './membership-assigments.service';
 import { MembershipassigmentsController } from './membership-assigments.controller';
-import { PrismaModule } from 'src/shared/prisma/prisma.module';
+import { PrismaModule } from '../shared/prisma/prisma.module';
 
 @Module({
   imports: [PrismaModule],
