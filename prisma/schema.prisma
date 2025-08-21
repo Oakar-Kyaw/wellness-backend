@@ -15,6 +15,7 @@ datasource db {
 model User {
   id                 Int                    @id @default(autoincrement())
   email              String                 @unique
+  photoUrl           String?
   name               String               
   password           String
   phone              String                 
@@ -33,6 +34,7 @@ model User {
 model MemberProfile {
   id          Int       @id @default(autoincrement())
   userId      Int       @unique
+  memberCode  String?
   dateOfBirth DateTime?
   weight      Float?
   height      Float?

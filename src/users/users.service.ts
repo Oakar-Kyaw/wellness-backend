@@ -42,6 +42,7 @@ export class UsersService {
     } else if (createUserDto.role.toUpperCase() === 'MEMBER') {
       userData.memberProfile = {
         create: {
+          memberCode: createUserDto?.memberCode || null,
           dateOfBirth: createUserDto.dateOfBirth || null,
           weight: createUserDto.weight || 0.0,
           height: createUserDto.height || 0.0,
@@ -143,6 +144,7 @@ export class UsersService {
     delete updatedData.dateOfBirth;
     delete updatedData.weight;
     delete updatedData.height;
+    delete updatedData.memberCode;
 
     if (updateUserDto.role?.toUpperCase() === 'TRAINER') {
       updatedData.trainerProfile = {
@@ -166,11 +168,13 @@ export class UsersService {
       updatedData.memberProfile = {
         upsert: {
           create: {
+            memberCode: updateUserDto?.memberCode || null,
             dateOfBirth: updateUserDto.dateOfBirth,
             weight: updateUserDto.weight,
             height: updateUserDto.height
           },
           update: {
+            memberCode: updateUserDto?.memberCode || null,
             dateOfBirth: updateUserDto.dateOfBirth,
             weight: updateUserDto.weight,
             height: updateUserDto.height,
@@ -178,7 +182,7 @@ export class UsersService {
         },
       };
     }
-
+    console.log("updating user")
     const updateUser = await this.prisma.user.update({
       where: { id },
       data: updatedData,

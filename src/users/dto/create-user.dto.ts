@@ -85,6 +85,11 @@ export class CreateUserWithProfileDto {
   readonly isDeleted?: boolean;
 
   // -------- Member-only fields --------
+  @ApiProperty({ example: 'XXXXXXX', required: false })
+  @Expose()
+  @IsOptional()
+  @IsString()
+  readonly memberCode?: string;
   
   @ApiPropertyOptional({
     description: "Date of birth (for members only)",

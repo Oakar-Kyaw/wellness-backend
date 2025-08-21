@@ -20,6 +20,12 @@ import { IMembershipAssignmentInfoDto } from '../../membership-assigments/dto/me
 
 
 class MemberProfileResponseDto {
+  @ApiProperty({ example: 'XXXXXXX', required: false })
+  @Expose()
+  @IsOptional()
+  @IsString()
+  readonly memberCode?: string;
+
   @ApiProperty({ example: '1990-01-01T00:00:00.000Z', required: false })
   @Expose()
   @IsOptional()
