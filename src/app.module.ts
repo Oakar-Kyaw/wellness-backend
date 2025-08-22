@@ -16,22 +16,22 @@ import { AuthGuard } from './auth/authguard';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [envConfig]
-  }),
+      load: [envConfig],
+    }),
     UsersModule,
     PrismaModule,
     AttendancesModule,
     GympackagesModule,
     MembershipassigmentsModule,
-    AuthModule],
+    AuthModule,
+  ],
   controllers: [AppController],
   providers: [
     AppService,
     {
-    provide: APP_GUARD,
-    useClass: AuthGuard,
-  },
-
+      provide: APP_GUARD,
+      useClass: AuthGuard,
+    },
   ],
 })
 export class AppModule {}

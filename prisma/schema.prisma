@@ -29,6 +29,7 @@ model User {
   trainerMemberships MembershipAssignment[] @relation("TrainerMembershipAssignments")
   trainerProfile     TrainerProfile?
   attendance         Attendance[]           @relation("attendance")
+  session            Booking[]              @relation("TrainerSession")
 }
 
 model MemberProfile {
@@ -105,6 +106,23 @@ model Attendance {
   @@unique([userId, date])
 }
 
+model Booking {
+  id              Int      @id @default(autoincrement())
+  title           String
+  description     String?
+  startTime       DateTime?
+  endTime         DateTime
+  userName        String
+  userPhone       String
+  trainerId       Int
+  trainer         User          @relation("TrainerSession", fields:[trainerId], references: [id])
+  status          BookingStatus @default(PENDING)
+  atttended       Boolean       @default(false)
+  note            String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
 enum AttendanceStatus {
   PRESENT
   ABSENT
@@ -121,4 +139,12 @@ enum Role {
 enum Status {
   ACTIVE
   EXPIRED
+}
+
+enum BookingStatus {
+   PENDING
+   CONFIRMED
+   CANCELED
+   NO_SHOW
+   COMPLETED
 }
