@@ -9,7 +9,8 @@ WORKDIR /usr/src/app
 COPY package*.json ./
 
 # Install the application dependencies
-RUN npm install
+# RUN npm install
+RUN npm ci --prefer-offline --no-audit --progress=false
 
 # Copy the rest of the application files
 COPY . .
