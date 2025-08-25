@@ -25,9 +25,11 @@ services:
       - "8080:80"
     depends_on:
       - supacart-gym-api
+    env_file:
+      - ./.env
     restart: always
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/nginx.conf.template:/etc/nginx/nginx.conf.template
     networks:
       - app-network
 
