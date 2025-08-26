@@ -8,10 +8,10 @@ export class LoginDto {
   @ApiProperty({ example: 'admin@gmail.com', required: false })
   email?: string;
 
-  // @IsOptional()
-  // @IsString()
-  // @ApiProperty({ example: '555-555-5555', required: false })
-  // phone?: string;
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ example: '555-555-5555', required: false })
+  phone?: string;
 
   @IsString()
   @MinLength(6)
