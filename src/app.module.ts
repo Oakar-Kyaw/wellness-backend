@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module';
 import envConfig from '../config/envConfig';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './auth/authguard';
+import { BrandModule } from './brand/brand.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { AuthGuard } from './auth/authguard';
     GympackagesModule,
     MembershipassigmentsModule,
     AuthModule,
+    BrandModule,
   ],
   controllers: [AppController],
   providers: [

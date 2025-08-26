@@ -1,4 +1,4 @@
-import { Transform, Expose, Type } from "class-transformer";
+import { Transform, Expose, Type } from 'class-transformer';
 import {
   IsEmail,
   IsEnum,
@@ -13,37 +13,41 @@ import {
   ValidateIf,
   IsBoolean,
   ValidateNested,
-} from "class-validator";
-import { Role } from "@prisma/client";
-import { CreateAttendanceDto } from "../../attendances/dto/create-attendance.dto";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { CreateMembershipAssignmentDto } from "../../membership-assigments/dto/create-membershipassigment.dto";
-import { CreateGymPackageDto } from "../../gym-packages/dto/create-gympackage.dto";
+} from 'class-validator';
+import { Role } from '@prisma/client';
+import { CreateAttendanceDto } from '../../attendances/dto/create-attendance.dto';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
+import { CreateGymPackageDto } from '../../gym-packages/dto/create-gympackage.dto';
 
 export class CreateUserWithProfileDto {
   // -------- User Base --------
   @ApiProperty({
     description: "User's full name",
-    example: "John Doe",
+    example: 'John Doe',
   })
   @Expose()
   @IsNotEmpty()
   @IsString()
-  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   readonly name: string;
 
   @ApiProperty({
     description: "User's email address",
-    example: "john.doe@example.com",
+    example: 'john.doe@example.com',
   })
   @Expose()
   @IsNotEmpty()
   @IsEmail()
-  @Transform(({ value }) => (typeof value === "string" ? value.toLowerCase() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.toLowerCase() : value,
+  )
   readonly email: string;
 
   @ApiProperty({
-    description: "Role of the user",
+    description: 'Role of the user',
     enum: Role,
     example: `${Role.MEMBER} | ${Role.TRAINER} | ${Role.ADMIN}`,
   })
@@ -53,9 +57,9 @@ export class CreateUserWithProfileDto {
   readonly role: Role;
 
   @ApiProperty({
-    description: "User password",
+    description: 'User password',
     minLength: 6,
-    example: "strongPassword123",
+    example: 'strongPassword123',
   })
   @Expose()
   @IsNotEmpty()
@@ -64,18 +68,20 @@ export class CreateUserWithProfileDto {
   readonly password: string;
 
   @ApiProperty({
-    description: "User phone number",
-    example: "+95-097876877868",
+    description: 'User phone number',
+    example: '+95-097876877868',
   })
   @Expose()
   @IsNotEmpty()
   @IsString()
-  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   readonly phone: string;
 
   // -------- Soft-delete flag --------
   @ApiPropertyOptional({
-    description: "Soft delete flag",
+    description: 'Soft delete flag',
     default: false,
     example: false,
   })
@@ -84,89 +90,104 @@ export class CreateUserWithProfileDto {
   @IsBoolean()
   readonly isDeleted?: boolean;
 
+  @ApiPropertyOptional({
+    description: 'brand id for multi-tent',
+    example: 1,
+  })
+  @Expose()
+  @IsOptional()
+  @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? parseInt(value, 10) : value,
+  )
+  readonly brandId?: number;
+
   // -------- Member-only fields --------
   @ApiProperty({ example: 'XXXXXXX', required: false })
   @Expose()
   @IsOptional()
   @IsString()
   readonly memberCode?: string;
-  
+
   @ApiPropertyOptional({
-    description: "Date of birth (for members only)",
+    description: 'Date of birth (for members only)',
     type: String,
-    format: "date-time",
-    example: "1990-01-01T00:00:00.000Z",
+    format: 'date-time',
+    example: '1990-01-01T00:00:00.000Z',
   })
   @Expose()
-  @ValidateIf((o) => o.role === Role.MEMBER)
+  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.MEMBER)
   @IsOptional()
   @IsDateString()
   readonly dateOfBirth?: string;
 
   @ApiPropertyOptional({
-    description: "Weight in kg (for members only)",
+    description: 'Weight in kg (for members only)',
     type: Number,
     example: 70,
   })
   @Expose()
-  @ValidateIf((o) => o.role === Role.MEMBER)
+  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.MEMBER)
   @IsOptional()
   @IsNumber()
   readonly weight?: number;
 
   @ApiPropertyOptional({
-    description: "Height in cm (for members only)",
+    description: 'Height in cm (for members only)',
     type: Number,
     example: 175,
   })
   @Expose()
-  @ValidateIf((o) => o.role === Role.MEMBER)
+  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.MEMBER)
   @IsOptional()
   @IsNumber()
   readonly height?: number;
 
   // -------- Trainer-only fields --------
   @ApiPropertyOptional({
-    description: "Bio (for trainers only)",
-    example: "Experienced personal trainer specializing in weightlifting",
+    description: 'Bio (for trainers only)',
+    example: 'Experienced personal trainer specializing in weightlifting',
   })
   @Expose()
-  @ValidateIf((o) => o.role === Role.TRAINER)
+  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.TRAINER)
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   readonly bio?: string;
 
   @ApiPropertyOptional({
-    description: "Specialties (for trainers only)",
+    description: 'Specialties (for trainers only)',
     type: [String],
-    example: ["Weightlifting", "Nutrition", "Cardio"],
+    example: ['Weightlifting', 'Nutrition', 'Cardio'],
   })
   @Expose()
-  @ValidateIf((o) => o.role === Role.TRAINER)
+  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.TRAINER)
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   readonly specialties?: string[];
 
   @ApiPropertyOptional({
-    description: "Years of experience (for trainers only)",
+    description: 'Years of experience (for trainers only)',
     type: Number,
     example: 5,
   })
   @Expose()
-  @ValidateIf((o) => o.role === Role.TRAINER)
+  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.TRAINER)
   @IsOptional()
   @IsInt()
   readonly yearsOfExp?: number;
 
+  // -------- Relations --------
   @ApiPropertyOptional({
-    description: "User attendances",
+    description: 'User attendances',
     type: [CreateAttendanceDto],
     example: [
       {
-        date: "2025-08-11T10:00:00.000Z",
-        status: "present",
+        date: '2025-08-11T10:00:00.000Z',
+        status: 'present',
       },
     ],
   })

@@ -32,6 +32,9 @@ export class UsersService {
       password: hashPassword,
       phone: createUserDto.phone,
       role: createUserDto.role,
+      brand: createUserDto?.brandId
+        ? { connect: { id: createUserDto.brandId } }
+        : undefined,
     };
 
     if (createUserDto.role.toUpperCase() === 'TRAINER') {
@@ -58,6 +61,7 @@ export class UsersService {
       include: {
         trainerProfile: true,
         memberProfile: true,
+        brand: true,
       },
     });
 
@@ -74,6 +78,7 @@ export class UsersService {
       orderBy: { id: 'asc' },
       include: {
         trainerProfile: true,
+        brand: true,
         memberProfile: true,
         attendance: { where: { isDeleted: false } },
         gymPackages: true,
@@ -94,6 +99,7 @@ export class UsersService {
       where: { id, isDeleted: false },
       include: {
         trainerProfile: true,
+        brand: true,
         memberProfile: true,
         gymPackages: true,
         trainerMemberships: true,
@@ -158,6 +164,7 @@ export class UsersService {
       weight,
       height,
       memberCode,
+      brandId,
     } = updateUserDto;
 
     // Build Prisma UserUpdateInput
@@ -169,7 +176,14 @@ export class UsersService {
     if (role) updatedData.role = role;
     if (phone) updatedData.phone = phone;
     if (password) updatedData.password = await hashedPassword(password);
-
+    if (brandId) {
+      const existing = await this.prisma.brand.findFirst({
+        where: { id: brandId, isDeleted: false },
+      });
+      if (!existing)
+        throw new NotFoundException(`Brand with ${brandId} not exist`);
+      updatedData.brand = { connect: { id: brandId } };
+    }
     // Nested: TrainerProfile
     if (role?.toUpperCase() === 'TRAINER') {
       updatedData.trainerProfile = {
@@ -215,6 +229,7 @@ export class UsersService {
       include: {
         trainerProfile: true,
         memberProfile: true,
+        brand: true,
       },
     });
 

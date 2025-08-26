@@ -17,7 +17,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IAttendanceResponseDto } from '../../attendances/dto/attendance-response.dto';
 import { IGymPackageResponse } from '../../gym-packages/dto/gym-package-response.dto';
 import { IMembershipAssignmentInfoDto } from '../../membership-assigments/dto/membership-assignment-response.dto';
-
+import { IBrandResponse } from 'src/brand/dto/brand-reponse.dto';
 
 class MemberProfileResponseDto {
   @ApiProperty({ example: 'XXXXXXX', required: false })
@@ -50,7 +50,9 @@ class TrainerProfileResponseDto {
   @Expose()
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => (value ? value.trim() : undefined))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : undefined,
+  )
   readonly bio?: string;
 
   @ApiProperty({ example: ['Yoga', 'Pilates'], required: false })
@@ -77,13 +79,17 @@ export class UserResponseDto {
   @ApiProperty({ example: 'John Doe' })
   @Expose()
   @IsString()
-  @Transform(({ value }) => value ? value?.trim() : undefined)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : undefined,
+  )
   readonly name: string;
 
   @ApiProperty({ example: 'john@example.com' })
   @Expose()
   @IsEmail()
-  @Transform(({ value }) =>  value ? value?.toLowerCase() : undefined)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.toLowerCase() : undefined,
+  )
   readonly email: string;
 
   @ApiProperty({ example: Role.ADMIN, enum: Role })
@@ -94,8 +100,24 @@ export class UserResponseDto {
   @ApiProperty({ example: '555-555-5555' })
   @Expose()
   @IsString()
-  @Transform(({ value }) => value ? value?.trim() : undefined)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : undefined,
+  )
   readonly phone: string;
+
+  @ApiProperty({
+    description: 'brand id for multi-tent',
+    example: 1,
+  })
+  @Expose()
+  readonly brandId?: number;
+
+  @ApiProperty({
+    description: 'brand data for multi-tent',
+    example: IBrandResponse,
+  })
+  @Expose()
+  readonly brand?: IBrandResponse;
 
   @ApiProperty({ example: '1990-01-01T00:00:00.000Z', required: false })
   @Expose()
@@ -119,7 +141,9 @@ export class UserResponseDto {
   @Expose()
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => value ?  value?.trim() : undefined)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : undefined,
+  )
   readonly bio?: string;
 
   @ApiProperty({ example: ['Yoga', 'Pilates'], required: false })
@@ -153,7 +177,6 @@ export class UserResponseDto {
   @Expose()
   @IsOptional()
   readonly trainerProfile?: TrainerProfileResponseDto;
-
 
   @ApiProperty({ type: () => [IAttendanceResponseDto], required: false })
   @Expose()
@@ -203,7 +226,9 @@ export class BaseUserResponseDto<T> {
 }
 
 // ===== LIST RESPONSE =====
-export class UserListResponseDto extends BaseUserResponseDto<UserResponseDto[]> {
+export class UserListResponseDto extends BaseUserResponseDto<
+  UserResponseDto[]
+> {
   @ApiProperty({ example: 'LIST_OF_USERS' })
   @Expose()
   message: string = 'LIST_OF_USERS';

@@ -2,11 +2,6 @@ generator client {
   provider = "prisma-client-js"
 }
 
-generator erd {
-  provider = "prisma-erd-generator"
-  output   = "./ERD.svg"
-}
-
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -30,6 +25,8 @@ model User {
   trainerProfile     TrainerProfile?
   attendance         Attendance[]           @relation("attendance")
   session            Booking[]              @relation("TrainerSession")
+  brandId            Int?
+  brand              Brand?                 @relation("brand", fields:[brandId], references:[id])
 }
 
 model MemberProfile {
@@ -66,7 +63,7 @@ model Brand {
   isDeleted   Boolean    @default(false)
 
   // Relations
-  users       User[]
+  users       User[]     @relation("brand")
 }
 
 model GymPackage {
