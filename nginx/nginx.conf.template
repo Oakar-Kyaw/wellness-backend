@@ -6,7 +6,7 @@ http {
   server {
     listen 80;
 
-    server_name $SERVER_URL;
+    server_name $SERVER_NAME;
 
     location / {
       proxy_pass http://supacart-gym-api:5000;  # container name

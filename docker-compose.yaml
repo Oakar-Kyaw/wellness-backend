@@ -9,7 +9,7 @@ services:
     ports:
       - "5000:5000" # Expose for direct access during development/debugging if needed
     env_file:
-          - ./.env
+      - ./.env
     environment:
       NODE_ENV: production # Or development
     restart: always
@@ -23,6 +23,8 @@ services:
     image: oakarkyaw/nginx-proxy:latest
     ports:
       - "8080:80"
+    env_file:
+      - ./.env
     depends_on:
       - supacart-gym-api
     env_file:
