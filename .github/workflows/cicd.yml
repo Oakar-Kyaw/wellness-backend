@@ -1,0 +1,127 @@
+name: CICD
+
+on:
+  push:
+    branches: [ develop ]
+  pull_request:
+    branches: [ develop ]
+
+env:
+  REGISTRY_USER: ${{ secrets.DOCKER_USERNAME }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # Build & push supacart-gym-api
+      - name: Build & push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/supacart-gym-api:latest
+            ${{ secrets.DOCKER_USERNAME }}/supacart-gym-api:${{ github.sha }}
+
+      # Build & push nginx-proxy
+      - name: Build & push Nginx image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./nginx
+          file: ./nginx/Dockerfile
+          push: true
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/nginx-proxy:latest
+            ${{ secrets.DOCKER_USERNAME }}/nginx-proxy:${{ github.sha }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH to DigitalOcean Droplet
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.DROPLET_HOST }}
+          username: ${{ secrets.DROPLET_USER }}
+          key: ${{ secrets.DROPLET_SSH_KEY }}
+          script: |
+            set -euo pipefail
+
+            APP_DIR="/supagym-api"
+            DOCKER_USER="${{ secrets.DOCKER_USERNAME }}"
+            NEW_TAG="${{ github.sha }}"
+
+            LIVE_API="supacart-gym-api"
+            TEMP_API="supacart-gym-api-temp"
+            LIVE_NGINX="nginx_container"
+            TEMP_NGINX="nginx_temp"
+
+            LIVE_API_PORT=5000
+            TEMP_API_PORT=5001
+            LIVE_NGINX_PORT=8080
+            TEMP_NGINX_PORT=8081
+
+            HEALTH_URL="http://localhost:${TEMP_API_PORT}"
+
+            cd "$APP_DIR"
+
+            # Read previous TAG before updating
+            PREV_TAG="$(grep '^TAG=' .env | cut -d= -f2 || echo 'latest')"
+
+            # Update .env with new values
+            touch .env
+            sed -i "/^DOCKER_USERNAME=/d" .env
+            sed -i "/^TAG=/d" .env
+            echo "DOCKER_USERNAME=${DOCKER_USER}" >> .env
+            echo "TAG=${NEW_TAG}" >> .env
+
+            echo "Previous TAG: $PREV_TAG"
+            echo "New TAG: $NEW_TAG"
+
+            echo "Pulling new images..."
+            docker pull $DOCKER_USER/supacart-gym-api:$NEW_TAG
+            docker pull $DOCKER_USER/nginx-proxy:$NEW_TAG
+
+            # --- Deploy temporary API ---
+            docker run -d --name $TEMP_API -p ${TEMP_API_PORT}:${LIVE_API_PORT} --env-file .env $DOCKER_USER/supacart-gym-api:$NEW_TAG
+
+            echo "Health checking temporary API..."
+            ATTEMPTS=10
+            OK=false
+            for i in $(seq 1 $ATTEMPTS); do
+              if curl -fsS "$HEALTH_URL" > /dev/null; then
+                echo "✅ Temporary API healthy."
+                OK=true
+                break
+              fi
+              echo "❌ API not healthy yet (try $i/$ATTEMPTS). Retrying in 3s..."
+              sleep 3
+            done
+
+            if [ "$OK" != true ]; then
+              echo "🚨 API health check failed. Removing temporary container..."
+              docker rm -f $TEMP_API
+              exit 1
+            fi
+
+            # --- Deploy temporary Nginx ---
+            docker run -d --name $TEMP_NGINX -p ${TEMP_NGINX_PORT}:80 --link $TEMP_API:$LIVE_API --env-file .env $DOCKER_USER/nginx-proxy:$NEW_TAG
+
+            # --- Switch containers ---
+            docker stop $LIVE_API || true
+            docker stop $LIVE_NGINX || true
+            docker rename $TEMP_API $LIVE_API
+            docker rename $TEMP_NGINX $LIVE_NGINX
+
+            echo "✅ Deployment complete. Pruning old images..."
+            docker image prune -af || true

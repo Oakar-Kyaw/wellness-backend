@@ -1,19 +1,22 @@
 events {
-  worker_connections 1024;
+    worker_connections 1024;
 }
 
 http {
-  server {
-    listen 80;
-
-    server_name $SERVER_NAME;
-
-    location / {
-      proxy_pass http://supacart-gym-api:5000;  # container name
-      proxy_set_header Host $host;
-      proxy_set_header X-Real-IP $remote_addr;
-      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto $scheme;
+    upstream supacart_api {
+        server supacart-gym-api:5000;   # Live API container
     }
-  }
+
+    server {
+        listen 80;
+        server_name $SERVER_NAME;
+
+        location / {
+            proxy_pass http://supacart_api;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }
 }

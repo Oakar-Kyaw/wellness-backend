@@ -2,25 +2,21 @@ version: '3.8'
 
 services:
   supacart-gym-api:
-    build:
-      context: .
-    image: oakarkyaw/supacart-gym-api:latest
+    image: ${DOCKER_USER}/supacart-gym-api:${TAG:-latest}
     container_name: supacart-gym-api
     ports:
-      - "5000:5000" # Expose for direct access during development/debugging if needed
+      - "5000:5000"
     env_file:
       - ./.env
     environment:
-      NODE_ENV: production # Or development
+      NODE_ENV: production
     restart: always
     networks:
       - app-network
 
   nginx:
-    build:
-      context: ./nginx/.
+    image: ${DOCKER_USER}/nginx-proxy:${TAG:-latest}
     container_name: nginx_container
-    image: oakarkyaw/nginx-proxy:latest
     ports:
       - "8080:80"
     env_file:
