@@ -129,3 +129,4 @@ jobs:
 
             echo "✅ Deployment complete. Pruning old images..."
             docker image prune -af || true
+  
