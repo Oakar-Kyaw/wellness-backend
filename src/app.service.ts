@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 export class AppService {
   handleWelcomeService() {
     return {
-      message: 'WELCOME_TO_SUPA_GYM_BACKEND',
+      message: 'WELCOME_TO_SUPA_GYM_BACKEND_API',
     };
   }
 }
