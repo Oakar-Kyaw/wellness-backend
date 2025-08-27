@@ -1,10 +1,10 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class AppService {
   handleWelcomeService() {
-     return {
-        message: "WELCOME_TO_GYM_BACKEND"
-     }
+    return {
+      message: 'WELCOME_TO_SUPA_GYM_BACKEND',
+    };
   }
 }
