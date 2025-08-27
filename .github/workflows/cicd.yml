@@ -57,7 +57,7 @@ jobs:
           script: |
             set -euo pipefail
 
-            APP_DIR="~/supagym-api"
+            APP_DIR="/root/supagym-api"
             DOCKER_USER="${{ secrets.DOCKER_USERNAME }}"
             NEW_TAG="${{ github.sha }}"
 
