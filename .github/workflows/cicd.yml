@@ -1,49 +1,3 @@
-name: CICD
-
-on:
-  push:
-    branches: [ develop ]
-  pull_request:
-    branches: [ develop ]
-
-env:
-  REGISTRY_USER: ${{ secrets.DOCKER_USERNAME }}
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-
-      # Build & push supacart-gym-api
-      - name: Build & push API image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          tags: |
-            ${{ secrets.DOCKER_USERNAME }}/supacart-gym-api:latest
-            ${{ secrets.DOCKER_USERNAME }}/supacart-gym-api:${{ github.sha }}
-
-      # Build & push nginx-proxy
-      - name: Build & push Nginx image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./nginx
-          file: ./nginx/Dockerfile
-          push: true
-          tags: |
-            ${{ secrets.DOCKER_USERNAME }}/nginx-proxy:latest
-            ${{ secrets.DOCKER_USERNAME }}/nginx-proxy:${{ github.sha }}
-
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -92,44 +46,58 @@ jobs:
             docker pull $DOCKER_USER/supacart-gym-api:$NEW_TAG
             docker pull $DOCKER_USER/nginx-proxy:$NEW_TAG
 
-            # --- Deploy temporary API ---
-            docker run -d --name $TEMP_API -p ${TEMP_API_PORT}:${LIVE_API_PORT} --env-file .env $DOCKER_USER/supacart-gym-api:$NEW_TAG
+            # --- Check if live containers are running ---
+            LIVE_API_RUNNING=$(docker ps -q -f name=^/$LIVE_API$)
+            LIVE_NGINX_RUNNING=$(docker ps -q -f name=^/$LIVE_NGINX$)
 
-            echo "Health checking temporary API..."
-            ATTEMPTS=10
-            OK=false
-            for i in $(seq 1 $ATTEMPTS); do
-              if curl -fsS "$HEALTH_URL" > /dev/null; then
-                echo "✅ Temporary API healthy."
-                OK=true
-                break
+            if [ -n "$LIVE_API_RUNNING" ] && [ -n "$LIVE_NGINX_RUNNING" ]; then
+              echo "🔄 Live containers running. Deploying via temporary containers..."
+
+              # --- Deploy temporary API ---
+              docker run -d --name $TEMP_API -p ${TEMP_API_PORT}:${LIVE_API_PORT} --env-file .env $DOCKER_USER/supacart-gym-api:$NEW_TAG
+
+              echo "Health checking temporary API..."
+              ATTEMPTS=10
+              OK=false
+              for i in $(seq 1 $ATTEMPTS); do
+                if curl -fsS "$HEALTH_URL" > /dev/null; then
+                  echo "✅ Temporary API healthy."
+                  OK=true
+                  break
+                fi
+                echo "❌ API not healthy yet (try $i/$ATTEMPTS). Retrying in 3s..."
+                sleep 3
+              done
+
+              if [ "$OK" != true ]; then
+                echo "🚨 API health check failed. Removing temporary container..."
+                docker rm -f $TEMP_API
+                exit 1
               fi
-              echo "❌ API not healthy yet (try $i/$ATTEMPTS). Retrying in 3s..."
-              sleep 3
-            done
 
-            if [ "$OK" != true ]; then
-              echo "🚨 API health check failed. Removing temporary container..."
-              docker rm -f $TEMP_API
-              exit 1
+              # --- Deploy temporary Nginx ---
+              docker run -d --name $TEMP_NGINX -p ${TEMP_NGINX_PORT}:80 --link $TEMP_API:$LIVE_API --env-file .env $DOCKER_USER/nginx-proxy:$NEW_TAG
+
+              # --- Switch containers ---
+              docker stop $LIVE_API $LIVE_NGINX || true
+              docker stop $TEMP_API $TEMP_NGINX || true
+
+              docker rm -f $LIVE_API $LIVE_NGINX || true
+
+              docker rename $TEMP_API $LIVE_API
+              docker rename $TEMP_NGINX $LIVE_NGINX
+
+            else
+              echo "⚡ Live containers not running. Deploying fresh directly on live ports..."
+
+              # Remove temp containers if exist
+              docker stop $TEMP_API $TEMP_NGINX 2>/dev/null || true
+              docker rm -f $TEMP_API $TEMP_NGINX 2>/dev/null || true
+
+              # Start new live containers
+              docker run -d --name $LIVE_API -p ${LIVE_API_PORT}:${LIVE_API_PORT} --env-file .env $DOCKER_USER/supacart-gym-api:$NEW_TAG
+              docker run -d --name $LIVE_NGINX -p ${LIVE_NGINX_PORT}:80 --link $LIVE_API:$LIVE_API --env-file .env $DOCKER_USER/nginx-proxy:$NEW_TAG
             fi
 
-            # --- Deploy temporary Nginx ---
-            docker run -d --name $TEMP_NGINX -p ${TEMP_NGINX_PORT}:80 --link $TEMP_API:$LIVE_API --env-file .env $DOCKER_USER/nginx-proxy:$NEW_TAG
-
-            # --- Switch containers ---
-            docker stop $LIVE_API || true
-            docker stop $LIVE_NGINX || true
-            docker stop $TEMP_API || true
-            docker stop $TEMP_NGINX || true
-            
-            docker rename $TEMP_API $LIVE_API
-            docker rename $TEMP_NGINX $LIVE_NGINX
-
-            # Start new containers on the live ports
-            docker run -d --name $LIVE_API -p ${LIVE_API_PORT}:${LIVE_API_PORT} --env-file .env $DOCKER_USER/supacart-gym-api:$NEW_TAG
-            docker run -d --name $LIVE_NGINX -p ${LIVE_NGINX_PORT}:80 --link $LIVE_API:$LIVE_API --env-file .env $DOCKER_USER/nginx-proxy:$NEW_TAG
-
             echo "✅ Deployment complete. Pruning old images..."
-            docker image prune -af || true
-  
+            docker image prune -af 2>/dev/null || true
