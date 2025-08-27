@@ -133,6 +133,9 @@ jobs:
               docker rename $TEMP_API $LIVE_API
               docker rename $TEMP_NGINX $LIVE_NGINX
 
+              docker start $LIVE_API
+              docker start $LIVE_NGINX
+
             else
               echo "⚡ Live containers not running. Deploying fresh directly on live ports..."
 
