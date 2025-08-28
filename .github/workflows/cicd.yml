@@ -73,8 +73,8 @@ jobs:
             docker compose pull
 
             #stop if temps are running 
-            docker stop $TEMP_API $TEMP_NGINX
-            docker rm -f $TEMP_API $TEMP_NGINX
+            docker stop $TEMP_API $TEMP_NGINX 2>/dev/null || true
+            docker rm -f $TEMP_API $TEMP_NGINX 2>/dev/null || true
             
             # Run API on 5001
             docker run -d --name $TEMP_API -p 5001:5000 --env-file .env $DOCKER_USER/supacart-gym-api:$TAG
