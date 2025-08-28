@@ -75,6 +75,7 @@ jobs:
             for c in $TEMP_API $TEMP_NGINX; do
               if [ "$(docker ps -aq -f name=^$c$)" ]; then
                 echo "Removing existing container $c..."
+                
                 docker rm -f $c
               fi
             done
@@ -112,8 +113,7 @@ jobs:
             docker compose up -d
 
             # Remove temporary containers (if any remain)
-            docker stop $TEMP_API $TEMP_NGINX
-            docker rm -f $TEMP_API $TEMP_NGINX
+            docker rm -f supacart-gym-api-temp nginx-temp
 
             echo "✅ Deployment complete. Old containers replaced safely."
             # Optional: cleanup unused images

@@ -22,8 +22,7 @@ services:
     env_file:
       - ./.env
     depends_on:
-      supacart-gym-api:
-        condition: service_healthy
+      - supacart-gym-api
     restart: always
     volumes:
       - ./nginx/nginx.conf.template:/etc/nginx/nginx.conf.template
