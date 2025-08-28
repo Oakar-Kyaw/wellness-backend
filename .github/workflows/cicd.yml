@@ -141,6 +141,7 @@ jobs:
 
               # Remove temp containers if exist
               docker stop $TEMP_API $TEMP_NGINX 2>/dev/null || true
+              docker rm -f $LIVE_API $LIVE_NGINX || true
               docker rm -f $TEMP_API $TEMP_NGINX 2>/dev/null || true
 
               # Start new live containers
