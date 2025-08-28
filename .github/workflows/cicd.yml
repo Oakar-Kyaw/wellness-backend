@@ -68,6 +68,10 @@ jobs:
             # Pull latest images
             docker compose pull
 
+            # Remove temporary containers (if any remain)
+            docker stop supacart-gym-api-temp nginx-temp
+            docker rm -f supacart-gym-api-temp nginx-temp
+
             # Run temp containers
             docker compose -f docker-compose.yml -f docker-compose.override.yml up -d
 
