@@ -92,7 +92,7 @@ jobs:
 
             echo "✅ Temp API healthy. Switching live containers..."
 
-            # Stop live containers
+            # Stop live container
             docker compose down
 
             # Start new containers on live ports
