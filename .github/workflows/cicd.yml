@@ -72,9 +72,12 @@ jobs:
             # Pull latest images
             docker compose pull
 
-            #stop if temps are running 
-            docker stop $TEMP_API $TEMP_NGINX 2>/dev/null || true
-            docker rm -f $TEMP_API $TEMP_NGINX 2>/dev/null || true
+            for c in $TEMP_API $TEMP_NGINX; do
+              if [ "$(docker ps -aq -f name=^$c$)" ]; then
+                echo "Removing existing container $c..."
+                docker rm -f $c
+              fi
+            done
             
             # Run API on 5001
             docker run -d --name $TEMP_API -p 5001:5000 --env-file .env $DOCKER_USER/supacart-gym-api:$TAG
