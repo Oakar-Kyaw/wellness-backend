@@ -136,6 +136,11 @@ model Booking {
   updatedAt       DateTime      @updatedAt
 }
 
+model BlacklistToken {
+   id     Int  @id @default(autoincrement())
+   token  String
+}
+
 enum AttendanceStatus {
   PRESENT
   ABSENT

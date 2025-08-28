@@ -4,15 +4,19 @@ import { AuthController } from './auth.controller';
 import { PrismaModule } from '../shared/prisma/prisma.module';
 import { JwtModule } from '@nestjs/jwt';
 import envConfig from '../../config/envConfig';
+import { AuthGuard } from './authguard';
 
 @Module({
-  imports: [PrismaModule, JwtModule.register({
-    global: true,
-    secret: envConfig().JWTSecret, 
-    //for production
-    //signOptions: { expiresIn: '3600s' }
-  })],
-  providers: [AuthService],
-  controllers: [AuthController]
+  imports: [
+    PrismaModule,
+    JwtModule.register({
+      global: true,
+      secret: envConfig().JWTSecret,
+      //for production
+      //signOptions: { expiresIn: '3600s' }
+    }),
+  ],
+  providers: [AuthService, AuthGuard],
+  controllers: [AuthController],
 })
 export class AuthModule {}

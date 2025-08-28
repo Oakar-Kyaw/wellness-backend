@@ -1,6 +1,6 @@
 // src/auth/dto/login-response.dto.ts
-import { ApiProperty } from "@nestjs/swagger";
-import { Expose, Type } from "class-transformer";
+import { ApiProperty } from '@nestjs/swagger';
+import { Expose, Type } from 'class-transformer';
 
 export class LoginUserResponseDto {
   @ApiProperty({ example: 12 })
@@ -39,4 +39,14 @@ export class LoginResponseDto {
   })
   @Expose()
   access_token: string;
+}
+
+export class LogOutResponseDto {
+  @ApiProperty({ example: true })
+  @Expose()
+  success: boolean;
+
+  @ApiProperty({ example: 'Logout Successful' })
+  @Expose()
+  message: string;
 }
