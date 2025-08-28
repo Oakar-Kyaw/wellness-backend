@@ -45,10 +45,18 @@ jobs:
             ${{ secrets.DOCKER_USERNAME }}/nginx-proxy:${{ github.sha }}
 
   deploy:
-    needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy via SSH to DigitalOcean Droplet
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Deploy via SSH using Docker Compose
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.DROPLET_HOST }}
@@ -56,98 +64,49 @@ jobs:
           key: ${{ secrets.DROPLET_SSH_KEY }}
           script: |
             set -euo pipefail
-
             APP_DIR="/root/supagym-api"
-            DOCKER_USER="${{ secrets.DOCKER_USERNAME }}"
-            NEW_TAG="${{ github.sha }}"
-
-            LIVE_API="supacart-gym-api"
-            TEMP_API="supacart-gym-api-temp"
-            LIVE_NGINX="nginx_container"
-            TEMP_NGINX="nginx_temp"
-
-            LIVE_API_PORT=5000
-            TEMP_API_PORT=5001
-            LIVE_NGINX_PORT=8080
-            TEMP_NGINX_PORT=8081
-
-            HEALTH_URL="http://localhost:${TEMP_API_PORT}"
-
             cd "$APP_DIR"
 
-            # Read previous TAG before updating
-            PREV_TAG="$(grep '^TAG=' .env | cut -d= -f2 || echo 'latest')"
+            export DOCKER_USER=${{ secrets.DOCKER_USERNAME }}
+            export TAG=${{ github.sha }}
 
-            # Update .env with new values
-            touch .env
-            sed -i "/^DOCKER_USERNAME=/d" .env
-            sed -i "/^TAG=/d" .env
-            echo "DOCKER_USERNAME=${DOCKER_USER}" >> .env
-            echo "TAG=${NEW_TAG}" >> .env
+            # Pull latest images
+            docker compose pull
 
-            echo "Previous TAG: $PREV_TAG"
-            echo "New TAG: $NEW_TAG"
+            # Run temp containers on alternative ports
+            docker run -d --name supacart-gym-api-temp -p 5001:5000 --env-file .env $DOCKER_USER/supacart-gym-api:$TAG
+            docker run -d --name nginx-temp -p 8081:80 --link supacart-gym-api-temp:supacart-gym-api --env-file .env $DOCKER_USER/nginx-proxy:$TAG
 
-            echo "Pulling new images..."
-            docker pull $DOCKER_USER/supacart-gym-api:$NEW_TAG
-            docker pull $DOCKER_USER/nginx-proxy:$NEW_TAG
-
-            # --- Check if live containers are running ---
-            LIVE_API_RUNNING=$(docker ps -q -f name=^/$LIVE_API$)
-            LIVE_NGINX_RUNNING=$(docker ps -q -f name=^/$LIVE_NGINX$)
-
-            if [ -n "$LIVE_API_RUNNING" ] && [ -n "$LIVE_NGINX_RUNNING" ]; then
-              echo "🔄 Live containers running. Deploying via temporary containers..."
-
-              # --- Deploy temporary API ---
-              docker run -d --name $TEMP_API -p ${TEMP_API_PORT}:${LIVE_API_PORT} --env-file .env $DOCKER_USER/supacart-gym-api:$NEW_TAG
-
-              echo "Health checking temporary API..."
-              ATTEMPTS=10
-              OK=false
-              for i in $(seq 1 $ATTEMPTS); do
-                if curl -fsS "$HEALTH_URL" > /dev/null; then
-                  echo "✅ Temporary API healthy."
-                  OK=true
-                  break
-                fi
-                echo "❌ API not healthy yet (try $i/$ATTEMPTS). Retrying in 3s..."
-                sleep 3
-              done
-
-              if [ "$OK" != true ]; then
-                echo "🚨 API health check failed. Removing temporary container..."
-                docker rm -f $TEMP_API
-                exit 1
+            # Wait for temp API health
+            echo "Waiting for temp API to be healthy..."
+            HEALTHY=false
+            for i in $(seq 1 10); do
+              STATUS=$(docker inspect --format='{{.State.Health.Status}}' supacart-gym-api-temp)
+              if [ "$STATUS" = "healthy" ]; then
+                HEALTHY=true
+                break
               fi
+              echo "❌ Temp API not healthy yet (try $i/10). Retrying in 3s..."
+              sleep 3
+            done
 
-              # --- Deploy temporary Nginx ---
-              docker run -d --name $TEMP_NGINX -p ${TEMP_NGINX_PORT}:80 --link $TEMP_API:$LIVE_API --env-file .env $DOCKER_USER/nginx-proxy:$NEW_TAG
-
-              # --- Switch containers ---
-              docker stop $LIVE_API $LIVE_NGINX || true
-              docker stop $TEMP_API $TEMP_NGINX || true
-
-              docker rm -f $LIVE_API $LIVE_NGINX || true
-
-              docker rename $TEMP_API $LIVE_API
-              docker rename $TEMP_NGINX $LIVE_NGINX
-
-              docker start $LIVE_API
-              docker start $LIVE_NGINX
-
-            else
-              echo "⚡ Live containers not running. Deploying fresh directly on live ports..."
-
-              # Remove temp containers if exist
-              docker stop $TEMP_API $TEMP_NGINX 2>/dev/null || true
-              docker rm -f $LIVE_API $LIVE_NGINX || true
-              docker rm -f $TEMP_API $TEMP_NGINX 2>/dev/null || true
-
-              # Start new live containers
-              docker run -d --name $LIVE_API -p ${LIVE_API_PORT}:${LIVE_API_PORT} --env-file .env $DOCKER_USER/supacart-gym-api:$NEW_TAG
-              docker run -d --name $LIVE_NGINX -p ${LIVE_NGINX_PORT}:80 --link $LIVE_API:$LIVE_API --env-file .env $DOCKER_USER/nginx-proxy:$NEW_TAG
+            if [ "$HEALTHY" != true ]; then
+              echo "🚨 Temp API failed health check. Rolling back..."
+              docker rm -f supacart-gym-api-temp nginx-temp
+              exit 1
             fi
 
-            echo "✅ Deployment complete. Pruning old images..."
-            docker image prune -af 2>/dev/null || true
+            echo "✅ Temp API healthy. Switching live containers..."
+
+            # Stop live containers
+            docker compose down
+
+            # Start new containers on live ports
+            docker compose up -d
+
+            # Remove temporary containers
+            docker rm -f supacart-gym-api-temp nginx-temp
+
+            echo "✅ Deployment complete. Old containers replaced safely."
+            # Optional: cleanup unused images
+            docker image prune -af
