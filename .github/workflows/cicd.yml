@@ -65,15 +65,22 @@ jobs:
             export DOCKER_USER=${{ secrets.DOCKER_USERNAME }}
             export TAG=${{ github.sha }}
 
+            # Temporary container names
+            TEMP_API="supacart-gym-api-temp"
+            TEMP_NGINX="nginx-temp"
+
             # Pull latest images
             docker compose pull
 
-            # Remove temporary containers (if any remain)
-            docker stop supacart-gym-api-temp nginx-temp
-            docker rm -f supacart-gym-api-temp nginx-temp
+            #stop if temps are running 
+            docker stop $TEMP_API $TEMP_NGINX
+            docker rm -f $TEMP_API $TEMP_NGINX
+            
+            # Run API on 5001
+            docker run -d --name $TEMP_API -p 5001:5000 --env-file .env $DOCKER_USER/supacart-gym-api:$TAG
 
-            # Run temp containers
-            docker compose -f docker-compose.yml -f docker-compose.override.yml up -d
+            # Run Nginx on 8081 and link to temp API
+            docker run -d --name $TEMP_NGINX -p 8081:80 --link $TEMP_API:supacart-gym-api --env-file .env $DOCKER_USER/nginx-proxy:$TAG
 
             # Wait for temp API health
             echo "Waiting for temp API to be healthy..."
@@ -102,7 +109,8 @@ jobs:
             docker compose up -d
 
             # Remove temporary containers (if any remain)
-            docker compose -f docker-compose.yml -f docker-compose.override.yml down
+            docker stop $TEMP_API $TEMP_NGINX
+            docker rm -f $TEMP_API $TEMP_NGINX
 
             echo "✅ Deployment complete. Old containers replaced safely."
             # Optional: cleanup unused images
