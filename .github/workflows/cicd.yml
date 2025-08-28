@@ -79,8 +79,7 @@ jobs:
             echo "Waiting for temp API to be healthy..."
             HEALTHY=false
             for i in $(seq 1 10); do
-              STATUS=$(docker inspect --format='{{.State.Health.Status}}' supacart-gym-api-temp)
-              if [ "$STATUS" = "healthy" ]; then
+              if curl -fsS http://localhost:8081 >/dev/null 2>&1; then
                 HEALTHY=true
                 break
               fi

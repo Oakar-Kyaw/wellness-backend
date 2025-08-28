@@ -13,12 +13,6 @@ services:
     restart: always
     networks:
       - app-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5000"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 5s
 
   nginx:
     image: ${DOCKER_USER}/nginx-proxy:${TAG:-latest}
