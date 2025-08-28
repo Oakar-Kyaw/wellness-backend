@@ -1,0 +1,14 @@
+version: '3.8'
+services:
+  supacart-gym-api:
+    ports:
+      - "5001:5000"  # temporary port for testing
+    container_name: supacart-gym-api-temp
+
+  nginx:
+    ports:
+      - "8081:80"    # temporary port
+    container_name: nginx-temp
+    depends_on:
+      supacart-gym-api:
+        condition: service_healthy

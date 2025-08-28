@@ -68,9 +68,8 @@ jobs:
             # Pull latest images
             docker compose pull
 
-            # Run temp containers on alternative ports
-            docker run -d --name supacart-gym-api-temp -p 5001:5000 --env-file .env $DOCKER_USER/supacart-gym-api:$TAG
-            docker run -d --name nginx-temp -p 8081:80 --link supacart-gym-api-temp:supacart-gym-api --env-file .env $DOCKER_USER/nginx-proxy:$TAG
+            # Run temp containers
+            docker compose -f docker-compose.yml -f docker-compose.override.yml up -d
 
             # Wait for temp API health
             echo "Waiting for temp API to be healthy..."
@@ -99,8 +98,8 @@ jobs:
             # Start new containers on live ports
             docker compose up -d
 
-            # Remove temporary containers
-            docker rm -f supacart-gym-api-temp nginx-temp
+            # Remove temporary containers (if any remain)
+            docker compose -f docker-compose.yml -f docker-compose.override.yml down
 
             echo "✅ Deployment complete. Old containers replaced safely."
             # Optional: cleanup unused images
