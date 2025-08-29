@@ -105,6 +105,7 @@ export class AuthService {
 
       return {
         success: true,
+        message: 'Access Token',
         access_token: newAccessToken,
       };
     } catch (error) {
