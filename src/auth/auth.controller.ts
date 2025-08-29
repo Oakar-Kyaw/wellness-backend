@@ -1,11 +1,11 @@
 import {
   Body,
   Controller,
+  Get,
   Headers,
   HttpCode,
   HttpStatus,
   Post,
-  Request,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -33,5 +33,14 @@ export class AuthController {
   @Serialize(LogOutResponseDto)
   loginout(@Headers('Authorization') authorizationHeader: string) {
     return this.authService.signOut(authorizationHeader);
+  }
+
+  @Public()
+  @Get('refresh')
+  @ApiResponse({ type: LoginResponseDto })
+  @Serialize(LoginResponseDto)
+  refreshToken(@Headers('Authorization') authorizationHeader: string) {
+    const token = authorizationHeader.split(' ')[1];
+    return this.authService.refreshToken(token);
   }
 }

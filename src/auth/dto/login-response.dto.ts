@@ -39,6 +39,12 @@ export class LoginResponseDto {
   })
   @Expose()
   access_token: string;
+
+  @ApiProperty({
+    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+  })
+  @Expose()
+  refresh_token: string;
 }
 
 export class LogOutResponseDto {

@@ -4,9 +4,11 @@ import { HttpExceptionFilter } from './shared/exception/http.exception';
 //import { ResponseInterceptor } from './shared/interceptor/response.interceptor';
 import { ValidationPipe, BadRequestException } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.use(cookieParser());
   //Enables CORS with default settings
   app.enableCors();
   //custom request response exception
