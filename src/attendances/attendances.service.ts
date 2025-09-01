@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { PrismaService } from '../shared/prisma/prisma.service';
 import { CreateAttendanceDto } from './dto/create-attendance.dto';
@@ -9,133 +10,296 @@ import { UpdateAttendanceDto } from './dto/update-attendance.dto';
 import moment from 'moment-timezone';
 import { getUpdateValue } from '../shared/utils/checkNull';
 
+// Type for Prisma errors
+interface PrismaError extends Error {
+  code?: string;
+  meta?: Record<string, unknown>;
+}
+
 @Injectable()
 export class AttendancesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(createDto: CreateAttendanceDto) {
-    const userExists = await this.prisma.user.findUnique({
-      where: {
-        id: createDto.userId,
+    try {
+      console.log(
+        '🚀 Starting attendance creation for user:',
+        createDto.userId,
+      );
+
+      const userExists = await this.prisma.user.findUnique({
+        where: {
+          id: createDto.userId,
+        },
+      });
+
+      console.log('👤 User exists check:', userExists ? 'Found' : 'Not found');
+
+      if (!userExists) {
+        throw new NotFoundException(
+          `User with ID ${createDto.userId} not found`,
+        );
       }
-    })
-    if(!userExists) throw new NotFoundException(`User with ID ${createDto.userId} not found`)
-    // Check for duplicate attendance for same user and date
-    const existing = await this.prisma.attendance.findFirst({
-      where: {
-        userId: createDto.userId,
-        date: createDto.date,
-        isDeleted: false,
-      },
-    });
 
-    if (existing) {
-      throw new ConflictException('Attendance already recorded for this date');
+      // Check for duplicate attendance for same user and date
+      console.log('🔍 Checking for existing attendance...');
+      const existing = await this.prisma.attendance.findFirst({
+        where: {
+          userId: createDto.userId,
+          date: createDto.date,
+          isDeleted: false,
+        },
+      });
+
+      console.log(
+        '📅 Existing attendance check:',
+        existing ? 'Found duplicate' : 'No duplicate',
+      );
+
+      if (existing) {
+        throw new ConflictException(
+          'Attendance already recorded for this date',
+        );
+      }
+
+      console.log('💾 Creating new attendance record...');
+      const attendance = await this.prisma.attendance.create({
+        data: {
+          userId: createDto.userId,
+          date: createDto.date,
+          checkIn: createDto.checkIn,
+          checkOut: createDto.checkOut,
+          status: createDto.status,
+        },
+        include: { user: true },
+      });
+
+      console.log('✅ Attendance created successfully:', attendance.id);
+
+      return {
+        success: true,
+        message: 'CREATED_ATTENDANCE',
+        data: {
+          ...attendance,
+          date: attendance.date.toISOString(),
+          createdAt: attendance.createdAt.toISOString(),
+          updatedAt: attendance.updatedAt.toISOString(),
+        },
+      };
+    } catch (error) {
+      const prismaError = error as PrismaError;
+      console.error('❌ Error in create attendance:', {
+        message: prismaError.message,
+        stack: prismaError.stack,
+        code: prismaError.code,
+        meta: prismaError.meta,
+        createDto: createDto,
+      });
+
+      // Re-throw known exceptions
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ConflictException
+      ) {
+        throw error;
+      }
+
+      // Handle unknown errors
+      throw new InternalServerErrorException(
+        'Failed to create attendance record',
+      );
     }
-
-    const attendance = await this.prisma.attendance.create({
-      data: {
-        userId: createDto.userId,
-        date: createDto.date,
-        checkIn: createDto.checkIn,
-        checkOut: createDto.checkOut,
-        status: createDto.status,
-      },
-      include: { user: true },
-    });
-
-    return {
-      success: true,
-      message: 'CREATED_ATTENDANCE',
-      data: {
-        ...attendance,
-        date: attendance.date.toISOString(),
-        createdAt: attendance.createdAt.toISOString(),
-        updatedAt: attendance.updatedAt.toISOString(),
-      },
-    };
   }
 
   async findAll() {
-    const attendances = await this.prisma.attendance.findMany({
-      where: { isDeleted: false },
-      include: { user: true },
-    });
+    try {
+      console.log('🔍 Fetching all attendances...');
 
-    return {
-      success: true,
-      message: 'LIST_OF_ATTENDANCES',
-      data: attendances,
-    };
+      const attendances = await this.prisma.attendance.findMany({
+        where: { isDeleted: false },
+        include: { user: true },
+      });
+
+      console.log('✅ Found attendances:', attendances.length);
+
+      return {
+        success: true,
+        message: 'LIST_OF_ATTENDANCES',
+        data: attendances,
+      };
+    } catch (error) {
+      const prismaError = error as PrismaError;
+      console.error('❌ Error in findAll attendances:', {
+        message: prismaError.message,
+        stack: prismaError.stack,
+        code: prismaError.code,
+        meta: prismaError.meta,
+      });
+
+      throw new InternalServerErrorException(
+        'Failed to fetch attendance records',
+      );
+    }
   }
 
   async findOne(id: number) {
-    const attendance = await this.prisma.attendance.findUnique({
-      where: { id },
-      include: { user: true },
-    });
+    try {
+      console.log('🔍 Fetching attendance by ID:', id);
 
-    if (!attendance || attendance.isDeleted) {
-      throw new NotFoundException(`Attendance with ID ${id} not found`);
+      const attendance = await this.prisma.attendance.findUnique({
+        where: { id },
+        include: { user: true },
+      });
+
+      console.log('📝 Attendance found:', attendance ? 'Yes' : 'No');
+
+      if (!attendance || attendance.isDeleted) {
+        throw new NotFoundException(`Attendance with ID ${id} not found`);
+      }
+
+      console.log('✅ Attendance retrieved successfully');
+
+      return {
+        success: true,
+        message: 'ATTENDANCE_BY_ID',
+        data: attendance,
+      };
+    } catch (error) {
+      const prismaError = error as PrismaError;
+      console.error('❌ Error in findOne attendance:', {
+        message: prismaError.message,
+        stack: prismaError.stack,
+        code: prismaError.code,
+        meta: prismaError.meta,
+        attendanceId: id,
+      });
+
+      // Re-throw known exceptions
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Failed to fetch attendance record',
+      );
     }
-
-    return {
-      success: true,
-      message: 'ATTENDANCE_BY_ID',
-      data: attendance,
-    };
   }
 
   async update(id: number, updateDto: UpdateAttendanceDto) {
-    const exists = await this.prisma.attendance.findUnique({
-      where: { id },
-    });
+    try {
+      console.log('🔄 Starting attendance update for ID:', id);
+      console.log('📝 Update data:', updateDto);
 
-    if (!exists || exists.isDeleted) {
-      throw new NotFoundException(`Attendance with ID ${id} not found`);
+      const exists = await this.prisma.attendance.findUnique({
+        where: { id },
+      });
+
+      console.log('📋 Existing record check:', exists ? 'Found' : 'Not found');
+
+      if (!exists || exists.isDeleted) {
+        throw new NotFoundException(`Attendance with ID ${id} not found`);
+      }
+
+      const currentTime = moment()
+        .tz('Asia/Yangon')
+        .format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      console.log('🕐 Current timestamp:', currentTime);
+      console.log('📊 Update details:', updateDto, currentTime);
+
+      const updated = await this.prisma.attendance.update({
+        where: { id },
+        data: {
+          status: updateDto?.status
+            ? updateDto?.status
+            : exists?.status
+              ? exists?.status
+              : 'ABSENT',
+          checkIn: getUpdateValue(updateDto?.checkIn, exists.checkIn),
+          checkOut: getUpdateValue(updateDto?.checkOut, exists.checkOut),
+          updatedAt: currentTime,
+        },
+        include: { user: true },
+      });
+
+      console.log('✅ Attendance updated successfully');
+
+      return {
+        success: true,
+        message: 'UPDATED_ATTENDANCE',
+        data: updated,
+      };
+    } catch (error) {
+      const prismaError = error as PrismaError;
+      console.error('❌ Error in update attendance:', {
+        message: prismaError.message,
+        stack: prismaError.stack,
+        code: prismaError.code,
+        meta: prismaError.meta,
+        attendanceId: id,
+        updateDto: updateDto,
+      });
+
+      // Re-throw known exceptions
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Failed to update attendance record',
+      );
     }
-    console.log("udpd", updateDto , moment().tz("Asia/Yangon").format('YYYY-MM-DDTHH:mm:ss.SSSZ'))
-    
-    const updated = await this.prisma.attendance.update({
-      where: { id },
-      data: {
-        status: updateDto?.status ? updateDto?.status : exists?.status ? exists?.status : "ABSENT",
-        checkIn: getUpdateValue(updateDto?.checkIn, exists.checkIn),
-        checkOut: getUpdateValue(updateDto?.checkOut, exists.checkOut),
-        updatedAt: moment().tz("Asia/Yangon").format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
-      },
-      include: { user: true },
-    });
-
-    return {
-      success: true,
-      message: 'UPDATED_ATTENDANCE',
-      data: updated,
-    };
   }
 
   async remove(id: number) {
-    const exists = await this.prisma.attendance.findUnique({
-      where: { id },
-    });
+    try {
+      console.log('🗑️ Starting attendance deletion for ID:', id);
 
-    if (!exists || exists.isDeleted) {
-      throw new NotFoundException(`Attendance with ID ${id} not found`);
+      const exists = await this.prisma.attendance.findUnique({
+        where: { id },
+      });
+
+      console.log('📋 Record exists check:', exists ? 'Yes' : 'No');
+
+      if (!exists || exists.isDeleted) {
+        throw new NotFoundException(`Attendance with ID ${id} not found`);
+      }
+
+      console.log('💾 Soft deleting attendance record...');
+      const deleted = await this.prisma.attendance.update({
+        where: { id },
+        data: { isDeleted: true },
+      });
+
+      console.log('✅ Attendance deleted successfully');
+
+      return {
+        success: true,
+        message: 'DELETED_ATTENDANCE',
+        data: {
+          ...deleted,
+          date: deleted.date.toISOString(),
+          createdAt: deleted.createdAt.toISOString(),
+          updatedAt: deleted.updatedAt.toISOString(),
+        },
+      };
+    } catch (error) {
+      const prismaError = error as PrismaError;
+      console.error('❌ Error in remove attendance:', {
+        message: prismaError.message,
+        stack: prismaError.stack,
+        code: prismaError.code,
+        meta: prismaError.meta,
+        attendanceId: id,
+      });
+
+      // Re-throw known exceptions
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Failed to delete attendance record',
+      );
     }
-    const deleted = await this.prisma.attendance.update({
-      where: { id },
-      data: { isDeleted: true },
-    });
-
-    return {
-      success: true,
-      message: 'DELETED_ATTENDANCE',
-      data: {
-        ...deleted,
-        date: deleted.date.toISOString(),
-        createdAt: deleted.createdAt.toISOString(),
-        updatedAt: deleted.updatedAt.toISOString(),
-      },
-    };
   }
 }
