@@ -4,9 +4,28 @@ import {
   ArgumentsHost,
   HttpException,
   HttpStatus,
-  NotFoundException,
 } from '@nestjs/common';
-import { Response } from 'express';
+import { Response, Request } from 'express';
+
+// Interface for HttpException response
+interface HttpExceptionResponse {
+  message: string | string[];
+  error?: string;
+  statusCode?: number;
+}
+
+// Interface for standardized error response
+interface ErrorResponse {
+  success: false;
+  error: string[];
+  data: null;
+  timestamp: string;
+}
+
+// Type guard for HttpExceptionResponse
+function isHttpExceptionResponse(obj: unknown): obj is HttpExceptionResponse {
+  return obj !== null && typeof obj === 'object' && 'message' in obj;
+}
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -21,41 +40,64 @@ export class HttpExceptionFilter implements ExceptionFilter {
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
     let messages: string[] = [];
-    console.log("exception", exception)
-    //  if (exception instanceof NotFoundException) {
-    //   messages = [
-    //     `No API route found for ${request.method} ${request.url}`,
-    //   ];
-    // }
-    // else
-       if (exception instanceof HttpException) {
-      const res = exception.getResponse();
-      console.log("res ", res)
+
+    console.log('🚨 Exception caught:', {
+      type: exception?.constructor?.name,
+      status,
+      url: request.url,
+      method: request.method,
+    });
+
+    if (exception instanceof HttpException) {
+      // Declare response as unknown first
+      const res: unknown = exception.getResponse();
+      console.log('📝 Exception response:', res);
+
       if (typeof res === 'string') {
         messages = [res];
-      } else if (Array.isArray((res as any).message)) {
-        messages = (res as any).message;
-      } else if (typeof (res as any).message === 'string') {
-        messages = [(res as any).message === "Unexpected end of JSON input" ? "Check Your Payload JSON Input" : (res as any).message];
+      } else if (isHttpExceptionResponse(res)) {
+        if (Array.isArray(res.message)) {
+          messages = res.message;
+        } else if (typeof res.message === 'string') {
+          messages = [
+            res.message === 'Unexpected end of JSON input'
+              ? 'Check Your Payload JSON Input'
+              : res.message,
+          ];
+        } else {
+          messages = [JSON.stringify(res)];
+        }
       } else {
-        messages = [JSON.stringify(res)];
+        messages = ['Unknown error format'];
       }
     } else if (exception instanceof Error) {
+      console.log('🔴 Standard Error:', exception.message);
       messages = [exception.message];
     } else {
+      console.log('❓ Unknown exception type:', exception);
       messages = ['Internal server error'];
     }
 
-    // Optional: log full error in dev
+    // Enhanced logging for debugging (no `any`)
     if (process.env.NODE_ENV !== 'production') {
-      console.error(exception);
+      console.error('🐛 Full exception details:', {
+        exception,
+        stack: exception instanceof Error ? exception.stack : 'No stack trace',
+        // requestBody: request?.body,
+        // requestParams: request?.params,
+        // requestQuery: request?.query,
+      });
     }
 
-    response.status(status).json({
+    const errorResponse: ErrorResponse = {
       success: false,
       error: messages,
       data: null,
       timestamp: new Date().toISOString(),
-    });
+    };
+
+    console.log('📤 Sending error response:', errorResponse);
+
+    response.status(status).json(errorResponse);
   }
 }

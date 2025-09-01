@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
   UnauthorizedException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../shared/prisma/prisma.service';
@@ -25,77 +26,188 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
   ) {}
+
   async signIn(data: LoginDto) {
-    if (!data)
-      throw new BadRequestException('Either email or phone must be provided');
-    const { email, password, phone } = data;
-    if ((!email && !phone) || !password)
-      throw new BadRequestException('Either email or phone must be provided');
-    const query: { email?: string; phone?: string; isDeleted: boolean } = {
-      isDeleted: false,
-    };
-    if (email) query.email = email;
-    if (phone) query.phone = phone;
-    const user: User | null = await this.prisma.user.findFirst({
-      where: query,
-    });
-    if (!user) throw new UnauthorizedException();
-    const hashPassword: string = user['password'];
-    if (!(await comparePassword(password, hashPassword)))
-      throw new UnauthorizedException('Password was wrong');
+    try {
+      console.log('🔐 Starting login process');
+      console.log('📝 Login data received:', {
+        email: data?.email,
+        phone: data?.phone,
+        hasPassword: !!data?.password,
+      });
 
-    const payload: PayloadInterface = {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-    };
+      if (!data) {
+        throw new BadRequestException('Either email or phone must be provided');
+      }
 
-    const access_token = await this.jwtService.signAsync(payload);
-    const refresh_token = await this.jwtService.signAsync(payload, {
-      secret: envConfig().JWT_REFRESH_SECRET,
-      expiresIn: '7d',
-    });
-    return {
-      success: true,
-      message: 'Login Successful',
-      data: user,
-      //data: { id: user.id, email: user.email, phone: user.phone },
-      access_token,
-      refresh_token,
-    };
+      const { email, password, phone } = data;
+
+      if ((!email && !phone) || !password) {
+        throw new BadRequestException('Either email or phone must be provided');
+      }
+
+      const query: { email?: string; phone?: string; isDeleted: boolean } = {
+        isDeleted: false,
+      };
+
+      if (email) query.email = email;
+      if (phone) query.phone = phone;
+
+      console.log('🔍 Searching for user with query:', query);
+
+      const user: User | null = await this.prisma.user.findFirst({
+        where: query,
+      });
+
+      console.log('👤 User found:', user ? `Yes (ID: ${user.id})` : 'No');
+
+      if (!user) {
+        throw new UnauthorizedException('Invalid credentials');
+      }
+
+      // Type-safe password access
+      const hashPassword: string = user.password;
+
+      if (!hashPassword) {
+        throw new UnauthorizedException('User has no password set');
+      }
+
+      console.log('🔒 Comparing passwords...');
+      const passwordMatch = await comparePassword(password, hashPassword);
+      console.log('🔑 Password match:', passwordMatch ? 'Yes' : 'No');
+
+      if (!passwordMatch) {
+        throw new UnauthorizedException('Password was wrong');
+      }
+
+      const payload: PayloadInterface = {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+      };
+
+      console.log('🎫 Generating tokens for user:', user.id);
+      const access_token = await this.jwtService.signAsync(payload);
+      const refresh_token = await this.jwtService.signAsync(payload, {
+        secret: envConfig().JWT_REFRESH_SECRET,
+        expiresIn: '7d',
+      });
+
+      console.log('✅ Login successful for user:', user.id);
+
+      return {
+        success: true,
+        message: 'Login Successful',
+        data: user,
+        access_token,
+        refresh_token,
+      };
+    } catch (error) {
+      // Re-throw known exceptions
+      if (
+        error instanceof BadRequestException ||
+        error instanceof UnauthorizedException
+      ) {
+        throw error;
+      }
+
+      // Handle unknown errors
+      throw new InternalServerErrorException(
+        'Login failed due to server error',
+      );
+    }
   }
 
   async signOut(authorizationHeader: string) {
-    const token = authorizationHeader.split(' ')[1];
-    await this.prisma.blacklistToken.create({
-      data: { token: token },
-    });
-    return {
-      success: true,
-      message: 'Logout Successfully',
-    };
+    try {
+      console.log('🚪 Starting logout process');
+      console.log(
+        '🎫 Authorization header received:',
+        authorizationHeader ? 'Yes' : 'No',
+      );
+
+      if (!authorizationHeader) {
+        throw new BadRequestException('Authorization header is required');
+      }
+
+      const tokenParts = authorizationHeader.split(' ');
+      if (tokenParts.length !== 2 || tokenParts[0] !== 'Bearer') {
+        throw new BadRequestException(
+          'Invalid authorization header format. Expected: Bearer <token>',
+        );
+      }
+
+      const token = tokenParts[1];
+
+      if (!token) {
+        throw new BadRequestException(
+          'Token is missing from authorization header',
+        );
+      }
+
+      console.log('🎫 Token extracted, adding to blacklist...');
+
+      await this.prisma.blacklistToken.create({
+        data: { token: token },
+      });
+
+      console.log('✅ Token blacklisted successfully');
+
+      return {
+        success: true,
+        message: 'Logout Successfully',
+      };
+    } catch (error) {
+      // Re-throw known exceptions
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Logout failed due to server error',
+      );
+    }
   }
 
   async refreshToken(refreshToken: string) {
     try {
-      console.log('refr', refreshToken);
+      console.log('🔄 Starting token refresh process');
+      console.log('🎫 Refresh token received:', refreshToken ? 'Yes' : 'No');
+
+      if (!refreshToken) {
+        throw new ForbiddenException('Refresh token is required');
+      }
+
+      console.log('🔍 Verifying refresh token...');
       const payload: JwtPayload = await this.jwtService.verifyAsync(
         refreshToken,
         {
           secret: envConfig().JWT_REFRESH_SECRET,
         },
       );
-      console.log('payload id', payload);
+
+      console.log('✅ Token verified successfully');
+      console.log('📋 Payload extracted:', {
+        id: payload.id,
+        name: payload.name,
+      });
+
+      console.log('👤 Looking up user by ID:', payload.id);
       const user = await this.prisma.user.findUnique({
         where: { id: payload.id },
       });
 
+      console.log(
+        '👤 User found for refresh:',
+        user ? `Yes (${user.name})` : 'No',
+      );
+
       if (!user) {
-        throw new ForbiddenException('Invalid refresh token');
+        throw new ForbiddenException('Invalid refresh token - user not found');
       }
 
-      // Issue new access token
+      console.log('🎫 Generating new access token...');
       const newAccessToken = await this.jwtService.signAsync({
         id: user.id,
         name: user.name,
@@ -103,14 +215,22 @@ export class AuthService {
         phone: user.phone,
       });
 
+      console.log('✅ New access token generated successfully');
+
       return {
         success: true,
         message: 'Access Token',
         access_token: newAccessToken,
       };
     } catch (error) {
-      console.log('error in refresh token', error);
-      throw new ForbiddenException('Invalid or expired refresh token');
+      // Re-throw known exceptions
+      if (error instanceof ForbiddenException) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Token refresh failed due to server error',
+      );
     }
   }
 }
