@@ -23,6 +23,8 @@ model User {
   memberships        MembershipAssignment[] @relation("MemberMembershipAssignments")
   trainerMemberships MembershipAssignment[] @relation("TrainerMembershipAssignments")
   trainerProfile     TrainerProfile?
+  saleProfile        SaleProfile?
+  financeProfile     FinanceProfile?
   attendance         Attendance[]           @relation("attendance")
   session            Booking[]              @relation("TrainerSession")
   brandId            Int?
@@ -45,9 +47,27 @@ model TrainerProfile {
   userId      Int      @unique
   bio         String?
   specialties String[]
+  //for achievement certificate
+  achievement String[]
   yearsOfExp  Int?
   isDeleted   Boolean  @default(false)
   user        User     @relation(fields: [userId], references: [id])
+}
+
+model SaleProfile {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique
+  salary      Int?
+  isDeleted   Boolean  @default(false)
+  user        User     @relation(fields: [userId], references: [id])     
+}
+
+model FinanceProfile {
+  id                  Int      @id @default(autoincrement())
+  userId              Int      @unique
+  responsibility      String?
+  isDeleted           Boolean  @default(false)
+  user                User     @relation(fields: [userId], references: [id])     
 }
 
 model Brand {
@@ -151,6 +171,8 @@ enum AttendanceStatus {
 enum Role {
   MEMBER
   TRAINER
+  SALE 
+  FINANCE
   ADMIN
 }
 
