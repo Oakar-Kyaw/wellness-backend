@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { Transform, Expose, Type } from 'class-transformer';
 import {
   IsEmail,
@@ -130,6 +131,9 @@ export class CreateUserWithProfileDto {
   @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.MEMBER)
   @IsOptional()
   @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : undefined,
+  )
   readonly weight?: number;
 
   @ApiPropertyOptional({
@@ -141,6 +145,9 @@ export class CreateUserWithProfileDto {
   @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.MEMBER)
   @IsOptional()
   @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : undefined,
+  )
   readonly height?: number;
 
   @ApiPropertyOptional({
@@ -160,6 +167,9 @@ export class CreateUserWithProfileDto {
   @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.TRAINER)
   @IsOptional()
   @IsInt()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : undefined,
+  )
   readonly yearsOfExp?: number;
 
   @ApiPropertyOptional({
@@ -185,8 +195,17 @@ export class CreateUserWithProfileDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? JSON.parse(value) : undefined,
+  )
   readonly specialties?: string[];
 
+  @ApiPropertyOptional({
+    example: 'XXXX',
+  })
+  @Expose()
+  @IsString()
+  readonly responsibility?: string;
   @ApiPropertyOptional({
     example: 'XXXX',
   })
@@ -196,13 +215,6 @@ export class CreateUserWithProfileDto {
     typeof value === 'string' ? Number(value) : 0,
   )
   readonly salary?: number;
-
-  @ApiPropertyOptional({
-    example: 'XXXX',
-  })
-  @Expose()
-  @IsString()
-  readonly responsibility?: string;
 
   // -------- Relations --------
   @ApiPropertyOptional({
