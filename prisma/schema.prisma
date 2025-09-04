@@ -11,6 +11,7 @@ model User {
   id                 Int                    @id @default(autoincrement())
   email              String                 @unique
   photoUrl           String?
+  gender             Gender                 @default(MALE)
   name               String               
   password           String
   phone              String                 
@@ -193,4 +194,9 @@ enum BrandStatus {
   ACTIVE
   SUSPENDED
   TRIAL
+}
+
+enum Gender {
+  MALE
+  FEMALE
 }

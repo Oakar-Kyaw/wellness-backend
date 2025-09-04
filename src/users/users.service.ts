@@ -3,281 +3,398 @@ import {
   Injectable,
   NotFoundException,
   UnauthorizedException,
+  InternalServerErrorException,
 } from '@nestjs/common';
-import { Prisma, User } from '@prisma/client';
+import { Prisma, Role, User } from '@prisma/client';
 import { PrismaService } from '../shared/prisma/prisma.service';
 import { CreateUserWithProfileDto } from './dto/create-user.dto';
 import { UpdateUserWithProfileDto } from './dto/update-user.dto';
 import { hashedPassword } from '../shared/utils/hash';
 import { Request } from 'express';
+import upload from 'src/shared/utils/upload';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(createUserDto: CreateUserWithProfileDto) {
-    const existingUser = await this.prisma.user.findUnique({
-      where: { email: createUserDto.email },
-    });
+  async create(
+    createUserDto: CreateUserWithProfileDto,
+    file?: Express.Multer.File,
+  ) {
+    try {
+      // Check if email or phone exists
+      const conditions: Prisma.UserWhereInput[] = [];
+      if (createUserDto.email) conditions.push({ email: createUserDto.email });
+      if (createUserDto.phone) conditions.push({ phone: createUserDto.phone });
 
-    if (existingUser) {
-      throw new ConflictException('Email already exists');
-    }
+      const existingUser = await this.prisma.user.findFirst({
+        where: conditions.length > 0 ? { OR: conditions } : undefined,
+      });
 
-    const hashPassword = await hashedPassword(createUserDto.password);
+      if (existingUser)
+        throw new ConflictException('Email or Phone already exists');
 
-    const userData: Prisma.UserCreateInput = {
-      name: createUserDto.name,
-      email: createUserDto.email,
-      password: hashPassword,
-      phone: createUserDto.phone,
-      role: createUserDto.role,
-      brand: createUserDto?.brandId
-        ? { connect: { id: createUserDto.brandId } }
-        : undefined,
-    };
+      const hashedPass = await hashedPassword(createUserDto.password);
 
-    if (createUserDto.role.toUpperCase() === 'TRAINER') {
-      userData.trainerProfile = {
-        create: {
-          bio: createUserDto.bio ?? null,
-          specialties: createUserDto.specialties ?? [],
-          yearsOfExp: createUserDto.yearsOfExp ?? 0,
-        },
+      const userData: Prisma.UserCreateInput = {
+        name: createUserDto.name,
+        email: createUserDto.email,
+        gender: createUserDto.gender,
+        password: hashedPass,
+        phone: createUserDto.phone,
+        role: createUserDto.role,
+        brand: createUserDto.brandId
+          ? { connect: { id: createUserDto.brandId } }
+          : undefined,
       };
-    } else if (createUserDto.role.toUpperCase() === 'MEMBER') {
-      userData.memberProfile = {
-        create: {
-          memberCode: createUserDto.memberCode ?? null,
-          dateOfBirth: createUserDto.dateOfBirth ?? null,
-          weight: createUserDto.weight ?? 0.0,
-          height: createUserDto.height ?? 0.0,
+
+      if (file) {
+        const uploaded = await upload(file);
+        userData.photoUrl = uploaded.url;
+      }
+
+      // Handle profiles by role
+      switch (createUserDto.role?.toUpperCase()) {
+        case 'TRAINER':
+          userData.trainerProfile = {
+            create: {
+              bio: createUserDto.bio ?? null,
+              specialties: createUserDto.specialties ?? [],
+              yearsOfExp: createUserDto.yearsOfExp
+                ? Number(createUserDto.yearsOfExp)
+                : 0,
+            },
+          };
+          break;
+        case 'MEMBER':
+          userData.memberProfile = {
+            create: {
+              memberCode: createUserDto.memberCode ?? null,
+              dateOfBirth: createUserDto.dateOfBirth ?? null,
+              weight: createUserDto.weight ? Number(createUserDto.weight) : 0,
+              height: createUserDto.height ? Number(createUserDto.height) : 0,
+            },
+          };
+          break;
+        case 'SALE':
+          userData.saleProfile = {
+            create: {
+              salary:
+                createUserDto.salary !== undefined
+                  ? Number(createUserDto.salary)
+                  : 0,
+            },
+          };
+          break;
+        case 'FINANCE':
+          userData.financeProfile = {
+            create: { responsibility: createUserDto.responsibility ?? null },
+          };
+          break;
+        default:
+          break;
+      }
+
+      const user = await this.prisma.user.create({
+        data: userData,
+        include: {
+          trainerProfile: true,
+          memberProfile: true,
+          brand: true,
         },
+      });
+
+      return {
+        success: true as const,
+        message: 'CREATED_USER' as const,
+        data: user,
       };
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Failed to create user';
+      throw new InternalServerErrorException(errorMessage);
     }
-
-    const user = await this.prisma.user.create({
-      data: userData,
-      include: {
-        trainerProfile: true,
-        memberProfile: true,
-        brand: true,
-      },
-    });
-
-    return {
-      success: true as const,
-      message: 'CREATED_USER' as const,
-      data: user,
-    };
   }
 
-  async findAll() {
-    const users = await this.prisma.user.findMany({
-      where: { isDeleted: false },
-      orderBy: { id: 'asc' },
-      include: {
-        trainerProfile: true,
-        brand: true,
-        memberProfile: true,
-        attendance: { where: { isDeleted: false } },
-        gymPackages: true,
-        trainerMemberships: true,
-        memberships: true,
-      },
-    });
+  async findAll(roleData?: { role?: string }) {
+    try {
+      const where: Prisma.UserWhereInput = { isDeleted: false };
+      if (roleData?.role) where.role = roleData.role.toUpperCase() as Role;
 
-    return {
-      success: true as const,
-      message: 'LIST_OF_ALL_USERS' as const,
-      data: users,
-    };
+      const users = await this.prisma.user.findMany({
+        where,
+        orderBy: { id: 'asc' },
+        include: {
+          trainerProfile: true,
+          memberProfile: true,
+          brand: true,
+          attendance: { where: { isDeleted: false } },
+          gymPackages: true,
+          trainerMemberships: true,
+          memberships: true,
+        },
+      });
+
+      return {
+        success: true as const,
+        message: 'LIST_OF_ALL_USERS' as const,
+        data: users,
+      };
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Failed to fetch users';
+      throw new InternalServerErrorException(errorMessage);
+    }
   }
 
   async findOne(id: number) {
-    const user = await this.prisma.user.findUnique({
-      where: { id, isDeleted: false },
-      include: {
-        trainerProfile: true,
-        brand: true,
-        memberProfile: true,
-        gymPackages: true,
-        trainerMemberships: true,
-        memberships: true,
-        attendance: { where: { isDeleted: false } },
-      },
-    });
+    try {
+      const user = await this.prisma.user.findUnique({
+        where: { id },
+        include: {
+          trainerProfile: true,
+          memberProfile: true,
+          brand: true,
+          attendance: { where: { isDeleted: false } },
+          gymPackages: true,
+          trainerMemberships: true,
+          memberships: true,
+        },
+      });
 
-    if (!user) {
-      throw new NotFoundException(`User with ID ${id} not found`);
+      if (!user) throw new NotFoundException(`User with ID ${id} not found`);
+
+      return {
+        success: true as const,
+        message: 'USER_BY_ID' as const,
+        data: user,
+      };
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Failed to fetch user by ID';
+      throw new InternalServerErrorException(errorMessage);
     }
-    return {
-      success: true as const,
-      message: 'USER_BY_ID' as const,
-      data: user,
-    };
   }
 
   async update(
     id: number,
     updateUserDto: UpdateUserWithProfileDto,
     req: Request & { user?: User },
+    file?: Express.Multer.File,
   ) {
-    if (!req.user) {
-      throw new UnauthorizedException('User not authenticated');
-    }
-    // Get logged-in user
-    const loginUser = await this.prisma.user.findUnique({
-      where: { id: req.user.id },
-    });
+    try {
+      if (!req.user) throw new UnauthorizedException('User not authenticated');
 
-    if (!loginUser) {
-      throw new UnauthorizedException('Invalid user');
-    }
-
-    // Only admin or the user itself can update
-    if (loginUser.id !== id && loginUser.role !== 'ADMIN') {
-      throw new UnauthorizedException("You can't edit other user");
-    }
-
-    // Check if the user to update exists
-    const userExists = await this.prisma.user.findUnique({
-      where: { id },
-      include: { trainerProfile: true, memberProfile: true },
-    });
-
-    if (!userExists) {
-      throw new NotFoundException(`User with ID ${id} not found`);
-    }
-
-    // Extract fields from DTO
-    const {
-      name,
-      email,
-      role,
-      phone,
-      password,
-      bio,
-      specialties,
-      yearsOfExp,
-      dateOfBirth,
-      weight,
-      height,
-      memberCode,
-      brandId,
-    } = updateUserDto;
-
-    // Build Prisma UserUpdateInput
-    const updatedData: Prisma.UserUpdateInput = {};
-
-    // Scalars
-    if (name) updatedData.name = name;
-    if (email) updatedData.email = email;
-    if (role) updatedData.role = role;
-    if (phone) updatedData.phone = phone;
-    if (password) updatedData.password = await hashedPassword(password);
-    if (brandId) {
-      const existing = await this.prisma.brand.findFirst({
-        where: { id: brandId, isDeleted: false },
+      const authenticatedUser = req.user as User;
+      const loginUser = await this.prisma.user.findUnique({
+        where: { id: authenticatedUser.id },
       });
-      if (!existing)
-        throw new NotFoundException(`Brand with ${brandId} not exist`);
-      updatedData.brand = { connect: { id: brandId } };
-    }
-    // Nested: TrainerProfile
-    if (role?.toUpperCase() === 'TRAINER') {
-      updatedData.trainerProfile = {
-        upsert: {
-          create: {
-            bio: bio ?? null,
-            specialties: specialties ?? [],
-            yearsOfExp: yearsOfExp ?? 0,
-          },
-          update: {
-            bio: bio ?? null,
-            specialties: specialties ?? [],
-            yearsOfExp: yearsOfExp ?? 0,
-          },
-        },
-      };
-    }
+      if (!loginUser) throw new UnauthorizedException('Invalid user');
+      if (loginUser.id !== id && loginUser.role !== 'ADMIN')
+        throw new UnauthorizedException("You can't edit other user");
 
-    // Nested: MemberProfile
-    if (role?.toUpperCase() === 'MEMBER') {
-      updatedData.memberProfile = {
-        upsert: {
-          create: {
-            memberCode: memberCode ?? null,
-            dateOfBirth,
-            weight,
-            height,
-          },
-          update: {
-            memberCode: memberCode ?? null,
-            dateOfBirth,
-            weight,
-            height,
-          },
-        },
-      };
-    }
-
-    // Perform the update
-    const updatedUser = await this.prisma.user.update({
-      where: { id },
-      data: updatedData,
-      include: {
-        trainerProfile: true,
-        memberProfile: true,
-        brand: true,
-      },
-    });
-
-    return {
-      success: true as const,
-      message: 'UPDATED_USER' as const,
-      data: updatedUser,
-    };
-  }
-
-  async remove(id: number) {
-    const userExists = await this.prisma.user.findUnique({ where: { id } });
-
-    if (!userExists) {
-      throw new NotFoundException(`User with ID ${id} not found`);
-    }
-
-    return this.prisma.$transaction(async (prisma) => {
-      await prisma.memberProfile.updateMany({
-        where: { userId: id, isDeleted: false },
-        data: { isDeleted: true },
-      });
-
-      await prisma.trainerProfile.updateMany({
-        where: { userId: id, isDeleted: false },
-        data: { isDeleted: true },
-      });
-
-      await prisma.membershipAssignment.updateMany({
-        where: { memberId: id },
-        data: { isDeleted: true },
-      });
-
-      await prisma.attendance.updateMany({
-        where: { userId: id, isDeleted: false },
-        data: { isDeleted: true },
-      });
-
-      const deletedUser = await prisma.user.update({
+      const userExists = await this.prisma.user.findUnique({
         where: { id },
-        data: { isDeleted: true },
+        include: {
+          trainerProfile: true,
+          memberProfile: true,
+          saleProfile: true,
+          financeProfile: true,
+        },
+      });
+      if (!userExists)
+        throw new NotFoundException(`User with ID ${id} not found`);
+
+      // Check email uniqueness
+      if (updateUserDto.email) {
+        const existingEmail: User | null = await this.prisma.user.findFirst({
+          where: { email: updateUserDto.email, NOT: { id } },
+        });
+        if (existingEmail)
+          throw new ConflictException(
+            `Email ${updateUserDto.email} is already in use`,
+          );
+      }
+
+      const updatedData: Prisma.UserUpdateInput = {};
+
+      // Delete old profile if exists
+      switch (userExists.role?.toUpperCase()) {
+        case 'TRAINER':
+          if (userExists.trainerProfile)
+            await this.prisma.trainerProfile.delete({ where: { userId: id } });
+          break;
+        case 'MEMBER':
+          if (userExists.memberProfile)
+            await this.prisma.memberProfile.delete({ where: { userId: id } });
+          break;
+        case 'SALE':
+          if (userExists.saleProfile)
+            await this.prisma.saleProfile.delete({ where: { userId: id } });
+          break;
+        case 'FINANCE':
+          if (userExists.financeProfile)
+            await this.prisma.financeProfile.delete({ where: { userId: id } });
+          break;
+        default:
+          break;
+      }
+
+      // Scalars
+      if (updateUserDto.name) updatedData.name = updateUserDto.name;
+      if (updateUserDto.email) updatedData.email = updateUserDto.email;
+      if (updateUserDto.role) updatedData.role = updateUserDto.role;
+      if (updateUserDto.phone) updatedData.phone = updateUserDto.phone;
+      if (updateUserDto.gender) updatedData.gender = updateUserDto.gender;
+      if (updateUserDto.password)
+        updatedData.password = await hashedPassword(updateUserDto.password);
+      if (updateUserDto.brandId) {
+        const brand = await this.prisma.brand.findFirst({
+          where: { id: updateUserDto.brandId, isDeleted: false },
+        });
+        if (!brand)
+          throw new NotFoundException(
+            `Brand with ${updateUserDto.brandId} not exist`,
+          );
+        updatedData.brand = { connect: { id: updateUserDto.brandId } };
+      }
+
+      const specialtiesArray: string[] | undefined =
+        typeof updateUserDto.specialties === 'string'
+          ? (JSON.parse(updateUserDto.specialties) as string[])
+          : updateUserDto.specialties;
+
+      // Nested profiles
+      switch (updateUserDto.role?.toUpperCase()) {
+        case 'TRAINER':
+          updatedData.trainerProfile = {
+            upsert: {
+              create: {
+                bio: updateUserDto.bio ?? null,
+                specialties: specialtiesArray ?? [],
+                yearsOfExp: updateUserDto.yearsOfExp
+                  ? Number(updateUserDto.yearsOfExp)
+                  : 0,
+              },
+              update: {
+                bio: updateUserDto.bio ?? null,
+                specialties: specialtiesArray ?? [],
+                yearsOfExp: updateUserDto.yearsOfExp
+                  ? Number(updateUserDto.yearsOfExp)
+                  : 0,
+              },
+            },
+          };
+          break;
+        case 'MEMBER':
+          updatedData.memberProfile = {
+            upsert: {
+              create: {
+                memberCode: updateUserDto.memberCode ?? null,
+                dateOfBirth: updateUserDto.dateOfBirth ?? null,
+                weight: updateUserDto.weight ? Number(updateUserDto.weight) : 0,
+                height: updateUserDto.height ? Number(updateUserDto.height) : 0,
+              },
+              update: {
+                memberCode: updateUserDto.memberCode ?? null,
+                dateOfBirth: updateUserDto.dateOfBirth ?? null,
+                weight: updateUserDto.weight ? Number(updateUserDto.weight) : 0,
+                height: updateUserDto.height ? Number(updateUserDto.height) : 0,
+              },
+            },
+          };
+          break;
+        case 'SALE':
+          updatedData.saleProfile = {
+            upsert: {
+              create: {
+                salary: updateUserDto.salary ? Number(updateUserDto.salary) : 0,
+              },
+              update: {
+                salary: updateUserDto.salary ? Number(updateUserDto.salary) : 0,
+              },
+            },
+          };
+          break;
+        case 'FINANCE':
+          updatedData.financeProfile = {
+            upsert: {
+              create: { responsibility: updateUserDto.responsibility ?? null },
+              update: { responsibility: updateUserDto.responsibility ?? null },
+            },
+          };
+          break;
+        default:
+          break;
+      }
+
+      if (file) {
+        const uploaded = await upload(file);
+        updatedData.photoUrl = uploaded.url;
+      }
+
+      const updatedUser = await this.prisma.user.update({
+        where: { id },
+        data: updatedData,
+        include: {
+          trainerProfile: true,
+          memberProfile: true,
+          saleProfile: true,
+          financeProfile: true,
+          brand: true,
+        },
       });
 
       return {
         success: true as const,
-        message: 'DELETE_USER_BY_ID' as const,
-        data: deletedUser,
+        message: 'UPDATED_USER' as const,
+        data: updatedUser,
       };
-    });
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Failed to update user';
+      throw new InternalServerErrorException(errorMessage);
+    }
+  }
+
+  async remove(id: number) {
+    try {
+      const userExists = await this.prisma.user.findUnique({ where: { id } });
+      if (!userExists)
+        throw new NotFoundException(`User with ID ${id} not found`);
+
+      return this.prisma.$transaction(async (prisma) => {
+        await prisma.memberProfile.updateMany({
+          where: { userId: id, isDeleted: false },
+          data: { isDeleted: true },
+        });
+        await prisma.trainerProfile.updateMany({
+          where: { userId: id, isDeleted: false },
+          data: { isDeleted: true },
+        });
+        await prisma.membershipAssignment.updateMany({
+          where: { memberId: id },
+          data: { isDeleted: true },
+        });
+        await prisma.attendance.updateMany({
+          where: { userId: id, isDeleted: false },
+          data: { isDeleted: true },
+        });
+
+        const deletedUser = await prisma.user.update({
+          where: { id },
+          data: { isDeleted: true },
+        });
+        return {
+          success: true as const,
+          message: 'DELETE_USER_BY_ID' as const,
+          data: deletedUser,
+        };
+      });
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Failed to delete user';
+      throw new InternalServerErrorException(errorMessage);
+    }
   }
 }

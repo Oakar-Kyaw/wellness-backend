@@ -1,6 +1,5 @@
 // src/common/interceptors/response.interceptor.ts
 import {
-  Injectable,
   NestInterceptor,
   ExecutionContext,
   CallHandler,
@@ -36,7 +35,7 @@ import { map } from 'rxjs/operators';
 // }
 
 interface ClassConstructor {
-  new (...args: any[]): {};
+  new (...args: unknown[]): object;
 }
 
 export function Serialize(dto: ClassConstructor) {
@@ -51,11 +50,18 @@ export class SerializeInterceptor implements NestInterceptor {
     next: CallHandler<any>,
   ): Observable<any> {
     return next.handle().pipe(
-      map((data: any) => {
+      map((data: unknown) => {
         const token: { access_token?: string; refresh_token?: string } = {};
 
-        if (data?.access_token) token.access_token = data.access_token;
-        if (data?.refresh_token) token.refresh_token = data.refresh_token;
+        if (typeof data === 'object' && data !== null) {
+          const record = data as Record<string, unknown>;
+          if (typeof record.access_token === 'string') {
+            token.access_token = record.access_token;
+          }
+          if (typeof record.refresh_token === 'string') {
+            token.refresh_token = record.refresh_token;
+          }
+        }
 
         const transformed = plainToInstance(this.dto, data, {
           excludeExtraneousValues: true,

@@ -1,17 +1,5 @@
-import { Exclude, Expose, Transform, Type } from 'class-transformer';
-import {
-  IsEmail,
-  IsEnum,
-  IsString,
-  IsOptional,
-  IsArray,
-  IsInt,
-  IsNumber,
-  IsDateString,
-  IsBoolean,
-  ValidateNested,
-} from 'class-validator';
-import { Role } from '@prisma/client';
+import { Exclude, Expose, Type } from 'class-transformer';
+import { Role, Gender } from '@prisma/client';
 import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { IAttendanceResponseDto } from '../../attendances/dto/attendance-response.dto';
@@ -22,87 +10,90 @@ import { IBrandResponse } from 'src/brand/dto/brand-reponse.dto';
 class MemberProfileResponseDto {
   @ApiProperty({ example: 'XXXXXXX', required: false })
   @Expose()
-  @IsOptional()
-  @IsString()
   readonly memberCode?: string;
 
   @ApiProperty({ example: '1990-01-01T00:00:00.000Z', required: false })
   @Expose()
-  @IsOptional()
-  @IsDateString()
   readonly dateOfBirth?: string;
 
   @ApiProperty({ example: 75, required: false })
   @Expose()
-  @IsOptional()
-  @IsNumber()
   readonly weight?: number;
 
   @ApiProperty({ example: 180, required: false })
   @Expose()
-  @IsOptional()
-  @IsNumber()
   readonly height?: number;
 }
 
 class TrainerProfileResponseDto {
   @ApiProperty({ example: 'Fitness trainer bio', required: false })
   @Expose()
-  @IsOptional()
-  @IsString()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : undefined,
-  )
   readonly bio?: string;
 
   @ApiProperty({ example: ['Yoga', 'Pilates'], required: false })
   @Expose()
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
   readonly specialties?: string[];
 
   @ApiProperty({ example: 5, required: false })
   @Expose()
-  @IsOptional()
-  @IsInt()
   readonly yearsOfExp?: number;
 }
 
+class SaleProfileResponseDto {
+  @ApiProperty({ example: 'XXXXXXX', required: false })
+  @Expose()
+  readonly id: number;
+
+  @ApiProperty({ example: '2XXXXXX', required: false })
+  @Expose()
+  readonly salary?: number;
+
+  @ApiProperty({ example: false, required: false })
+  @Expose()
+  readonly isDeleted: boolean;
+
+  @ApiProperty({ example: '1', required: false })
+  @Expose()
+  readonly userId: number;
+}
+
+class FinanceProfileResponseDto {
+  @ApiProperty({ example: 'XXXXXXX', required: false })
+  @Expose()
+  readonly id: number;
+
+  @ApiProperty({ example: 'xxxx', required: false })
+  @Expose()
+  readonly responsibility?: string;
+
+  @ApiProperty({ example: false, required: false })
+  @Expose()
+  readonly isDeleted: boolean;
+
+  @ApiProperty({ example: '1', required: false })
+  @Expose()
+  readonly userId: number;
+}
 // ===== USER ENTITY RESPONSE =====
 export class UserResponseDto {
   @ApiProperty({ example: 'uuid-123' })
   @Expose()
-  @IsString()
   readonly id: string;
 
   @ApiProperty({ example: 'John Doe' })
   @Expose()
-  @IsString()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : undefined,
-  )
   readonly name: string;
 
   @ApiProperty({ example: 'john@example.com' })
   @Expose()
-  @IsEmail()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.toLowerCase() : undefined,
-  )
   readonly email: string;
 
   @ApiProperty({ example: Role.ADMIN, enum: Role })
   @Expose()
-  @IsEnum(Role)
   readonly role: Role;
 
   @ApiProperty({ example: '555-555-5555' })
   @Expose()
-  @IsString()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : undefined,
-  )
   readonly phone: string;
 
   @ApiProperty({
@@ -121,93 +112,82 @@ export class UserResponseDto {
 
   @ApiProperty({ example: '1990-01-01T00:00:00.000Z', required: false })
   @Expose()
-  @IsOptional()
-  @IsDateString()
   readonly dateOfBirth?: string;
 
   @ApiProperty({ example: 75, required: false })
   @Expose()
-  @IsOptional()
-  @IsNumber()
   readonly weight?: number;
 
   @ApiProperty({ example: 180, required: false })
   @Expose()
-  @IsOptional()
-  @IsNumber()
   readonly height?: number;
 
   @ApiProperty({ example: 'Fitness trainer bio', required: false })
   @Expose()
-  @IsOptional()
-  @IsString()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : undefined,
-  )
   readonly bio?: string;
 
   @ApiProperty({ example: ['Yoga', 'Pilates'], required: false })
   @Expose()
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
   readonly specialties?: string[];
 
   @ApiProperty({ example: 5, required: false })
   @Expose()
-  @IsOptional()
-  @IsInt()
   readonly yearsOfExp?: number;
 
   @ApiProperty({ example: false, required: false })
   @Expose()
-  @IsOptional()
-  @IsBoolean()
   readonly isDeleted?: boolean;
+
+  @ApiProperty({ example: 'xxxx', required: false })
+  @Expose()
+  readonly photoUrl: string;
+
+  @ApiProperty({ example: 'MALE', required: false })
+  @Expose()
+  readonly gender: Gender;
 
   @Exclude()
   readonly password: string;
 
   @ApiProperty({ type: () => MemberProfileResponseDto, required: false })
   @Expose()
-  @IsOptional()
+  @Type(() => MemberProfileResponseDto)
   readonly memberProfile?: MemberProfileResponseDto;
 
   @ApiProperty({ type: () => TrainerProfileResponseDto, required: false })
   @Expose()
-  @IsOptional()
+  @Type(() => TrainerProfileResponseDto)
   readonly trainerProfile?: TrainerProfileResponseDto;
 
   @ApiProperty({ type: () => [IAttendanceResponseDto], required: false })
   @Expose()
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
   @Type(() => IAttendanceResponseDto)
   readonly attendance?: IAttendanceResponseDto[];
 
   @ApiProperty({ type: () => [IGymPackageResponse], required: false })
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
+  @Expose()
   @Type(() => IGymPackageResponse)
   readonly gymPackages?: IGymPackageResponse[];
 
   @ApiProperty({ type: () => [CreateMembershipAssignmentDto], required: false })
   @Expose()
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => CreateMembershipAssignmentDto)
+  @Type(() => IMembershipAssignmentInfoDto)
   readonly memberships?: CreateMembershipAssignmentDto[];
 
   @ApiProperty({ type: () => [IMembershipAssignmentInfoDto], required: false })
   @Expose()
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
   @Type(() => IMembershipAssignmentInfoDto)
   readonly trainerMemberships?: IMembershipAssignmentInfoDto[];
+
+  @ApiProperty({ type: () => SaleProfileResponseDto, required: false })
+  @Expose()
+  @Type(() => SaleProfileResponseDto)
+  readonly saleProfile?: SaleProfileResponseDto;
+
+  @ApiProperty({ type: () => SaleProfileResponseDto, required: false })
+  @Expose()
+  @Type(() => FinanceProfileResponseDto)
+  readonly financeProfile?: FinanceProfileResponseDto;
 }
 
 // ===== BASE RESPONSE WRAPPER =====

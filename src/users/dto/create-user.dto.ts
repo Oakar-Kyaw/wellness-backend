@@ -14,7 +14,7 @@ import {
   IsBoolean,
   ValidateNested,
 } from 'class-validator';
-import { Role } from '@prisma/client';
+import { Gender, Role } from '@prisma/client';
 import { CreateAttendanceDto } from '../../attendances/dto/create-attendance.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
@@ -143,7 +143,25 @@ export class CreateUserWithProfileDto {
   @IsNumber()
   readonly height?: number;
 
+  @ApiPropertyOptional({
+    example: Gender,
+  })
+  @Expose()
+  @IsEnum(Gender)
+  readonly gender: Gender;
+
   // -------- Trainer-only fields --------
+  @ApiPropertyOptional({
+    description: 'Years of experience (for trainers only)',
+    type: Number,
+    example: 5,
+  })
+  @Expose()
+  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.TRAINER)
+  @IsOptional()
+  @IsInt()
+  readonly yearsOfExp?: number;
+
   @ApiPropertyOptional({
     description: 'Bio (for trainers only)',
     example: 'Experienced personal trainer specializing in weightlifting',
@@ -170,15 +188,21 @@ export class CreateUserWithProfileDto {
   readonly specialties?: string[];
 
   @ApiPropertyOptional({
-    description: 'Years of experience (for trainers only)',
-    type: Number,
-    example: 5,
+    example: 'XXXX',
   })
   @Expose()
-  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.TRAINER)
-  @IsOptional()
-  @IsInt()
-  readonly yearsOfExp?: number;
+  @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : 0,
+  )
+  readonly salary?: number;
+
+  @ApiPropertyOptional({
+    example: 'XXXX',
+  })
+  @Expose()
+  @IsString()
+  readonly responsibility?: string;
 
   // -------- Relations --------
   @ApiPropertyOptional({

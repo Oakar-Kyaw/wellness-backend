@@ -6,11 +6,11 @@ import {
   Patch,
   Param,
   Delete,
-  //Query,
-  //UseGuards,
   ParseIntPipe,
   Request,
-  // UseInterceptors
+  UseInterceptors,
+  UploadedFile,
+  Query,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserWithProfileDto } from './dto/create-user.dto';
@@ -31,6 +31,8 @@ import {
   ServerErrorResponseDto,
   UnauthorizeResponseDto,
 } from '../shared/interceptor/error-response.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ImageCompressionPipe } from 'src/shared/utils/image-compression';
 //import { FileInterceptor } from '@nestjs/platform-express';
 
 @ApiTags('Users')
@@ -41,6 +43,7 @@ export class UsersController {
 
   @Public()
   @Serialize(CreatedUserResponseDto)
+  @UseInterceptors(FileInterceptor('photoUrl'))
   @Post()
   @ApiBody({ type: CreateUserWithProfileDto })
   @ApiResponse({
@@ -53,8 +56,11 @@ export class UsersController {
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  create(@Body() createUserWithProfileDto: CreateUserWithProfileDto) {
-    return this.usersService.create(createUserWithProfileDto);
+  create(
+    @Body() createUserWithProfileDto: CreateUserWithProfileDto,
+    @UploadedFile(ImageCompressionPipe) file?: Express.Multer.File,
+  ) {
+    return this.usersService.create(createUserWithProfileDto, file);
   }
 
   @Get()
@@ -71,8 +77,8 @@ export class UsersController {
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  async findAll() {
-    return this.usersService.findAll();
+  async findAll(@Query() role: { role: string }) {
+    return this.usersService.findAll(role);
   }
 
   @Serialize(UserByIdResponseDto)
@@ -98,6 +104,7 @@ export class UsersController {
 
   // @UseInterceptors(FileInterceptor("photo"))
   @Serialize(UpdatedUserResponseDto)
+  @UseInterceptors(FileInterceptor('photoUrl'))
   @Patch(':id')
   @ApiResponse({
     status: 200,
@@ -123,12 +130,13 @@ export class UsersController {
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUserWithProfileDto: UpdateUserWithProfileDto,
     @Request() req,
+    @UploadedFile(ImageCompressionPipe) file?: Express.Multer.File,
   ) {
-    return this.usersService.update(id, updateUserWithProfileDto, req);
+    return this.usersService.update(id, updateUserWithProfileDto, req, file);
   }
 
-  @Serialize(DeletedUserResponseDto)
   @Delete(':id')
+  @Serialize(DeletedUserResponseDto)
   @ApiResponse({
     status: 200,
     description: 'DELETE_USER_BY_ID',
