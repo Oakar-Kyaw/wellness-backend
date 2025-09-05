@@ -13,7 +13,7 @@ import { AuthGuard } from './authguard';
       global: true,
       secret: envConfig().JWTSecret,
       //for production
-      signOptions: { expiresIn: '900s' },
+      signOptions: { expiresIn: '3600s' },
     }),
   ],
   providers: [AuthService, AuthGuard],

@@ -5,6 +5,8 @@ on:
     branches: [ develop ]
   pull_request:
     branches: [ develop ]
+    types:
+      - closed
 
 env:
   REGISTRY_USER: ${{ secrets.DOCKER_USERNAME }}
@@ -46,6 +48,7 @@ jobs:
 
   deploy:
     needs: build
+    if: ${{ github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code

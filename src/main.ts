@@ -1,25 +1,27 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './shared/exception/http.exception';
-//import { ResponseInterceptor } from './shared/interceptor/response.interceptor';
 import { ValidationPipe, BadRequestException } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import cookieParser from 'cookie-parser';
+import compression from 'compression';
+import { Request, Response, NextFunction } from 'express';
+import { AppClusterService } from './shared/utils/server-cluster';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.use(cookieParser());
-  //Enables CORS with default settings
+  app.use(
+    compression() as unknown as (
+      req: Request,
+      res: Response,
+      next: NextFunction,
+    ) => void,
+  );
   app.enableCors();
-  //custom request response exception
-  // app.useGlobalInterceptors(new ResponseInterceptor());
-  //for all undefined routes and custom http exception
   app.useGlobalFilters(new HttpExceptionFilter());
-  // global exception error and non property field error
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
-      forbidNonWhitelisted: true,
+      forbidNonWhitelisted: false,
       transform: true,
       errorHttpStatusCode: 400,
       exceptionFactory: (validationErrors) => {
@@ -30,6 +32,7 @@ async function bootstrap() {
       },
     }),
   );
+
   const options = new DocumentBuilder()
     .setTitle('Gym Backend API')
     .setDescription('API For Gym Backend')
@@ -56,4 +59,6 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+
+// Call app-cluster.service.ts here.
+void AppClusterService.clusterize(bootstrap);

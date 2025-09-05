@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { Transform, Expose, Type } from 'class-transformer';
 import {
   IsEmail,
@@ -14,7 +15,7 @@ import {
   IsBoolean,
   ValidateNested,
 } from 'class-validator';
-import { Role } from '@prisma/client';
+import { Gender, Role } from '@prisma/client';
 import { CreateAttendanceDto } from '../../attendances/dto/create-attendance.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
@@ -130,6 +131,9 @@ export class CreateUserWithProfileDto {
   @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.MEMBER)
   @IsOptional()
   @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : undefined,
+  )
   readonly weight?: number;
 
   @ApiPropertyOptional({
@@ -141,9 +145,33 @@ export class CreateUserWithProfileDto {
   @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.MEMBER)
   @IsOptional()
   @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : undefined,
+  )
   readonly height?: number;
 
+  @ApiPropertyOptional({
+    example: Gender,
+  })
+  @Expose()
+  @IsEnum(Gender)
+  readonly gender: Gender;
+
   // -------- Trainer-only fields --------
+  @ApiPropertyOptional({
+    description: 'Years of experience (for trainers only)',
+    type: Number,
+    example: 5,
+  })
+  @Expose()
+  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.TRAINER)
+  @IsOptional()
+  @IsInt()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : undefined,
+  )
+  readonly yearsOfExp?: number;
+
   @ApiPropertyOptional({
     description: 'Bio (for trainers only)',
     example: 'Experienced personal trainer specializing in weightlifting',
@@ -167,18 +195,26 @@ export class CreateUserWithProfileDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? JSON.parse(value) : undefined,
+  )
   readonly specialties?: string[];
 
   @ApiPropertyOptional({
-    description: 'Years of experience (for trainers only)',
-    type: Number,
-    example: 5,
+    example: 'XXXX',
   })
   @Expose()
-  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.TRAINER)
-  @IsOptional()
-  @IsInt()
-  readonly yearsOfExp?: number;
+  @IsString()
+  readonly responsibility?: string;
+  @ApiPropertyOptional({
+    example: 'XXXX',
+  })
+  @Expose()
+  @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : 0,
+  )
+  readonly salary?: number;
 
   // -------- Relations --------
   @ApiPropertyOptional({

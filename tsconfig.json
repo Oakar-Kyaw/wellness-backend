@@ -2,6 +2,12 @@
   "compilerOptions": {
     "module": "nodenext",
     "moduleResolution": "nodenext",
+    "types": [
+      "node",
+      "express",
+      "jest",
+      "multer" // Ensure 'multer' is included here
+    ],
     "resolvePackageJsonExports": true,
     "esModuleInterop": true,
     "isolatedModules": true,
