@@ -116,7 +116,7 @@ jobs:
             docker compose up -d
 
             # Remove temporary containers (if any remain)
-            docker rm -f supacart-gym-api-temp nginx-temp
+            docker rm -f $TEMP_API $TEMP_NGINX
 
             echo "✅ Deployment complete. Old containers replaced safely."
             # Optional: cleanup unused images
