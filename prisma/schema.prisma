@@ -26,10 +26,13 @@ model User {
   trainerProfile     TrainerProfile?
   saleProfile        SaleProfile?
   financeProfile     FinanceProfile?
+  managerProfile     ManagerProfile?
   attendance         Attendance[]           @relation("attendance")
   session            Booking[]              @relation("TrainerSession")
   brandId            Int?
   brand              Brand?                 @relation("brand", fields:[brandId], references:[id])
+  branchId           Int?
+  branch             Branch?                 @relation("branch", fields:[branchId], references: [id])
 }
 
 model MemberProfile {
@@ -71,6 +74,15 @@ model FinanceProfile {
   user                User     @relation(fields: [userId], references: [id])     
 }
 
+model ManagerProfile {
+  id         Int     @id @default(autoincrement())
+  userId     Int     @unique
+  manage     String?
+  isDeleted  Boolean @default(false)
+  user       User    @relation(fields: [userId], references: [id])     
+}
+
+
 model Brand {
   id          Int       @id @default(autoincrement())
   name        String
@@ -85,6 +97,23 @@ model Brand {
 
   // Relations
   users       User[]     @relation("brand")
+  gymPackages GymPackage[] @relation("brandandgympackage")
+  bookings    Booking[]   @relation("brandandbooking")
+  branches    Branch[]     @relation("brandandbranch")
+}
+
+model Branch {
+  id          Int        @id @default(autoincrement())
+  name        String
+  phone       String
+  address     String?
+  status      BrandStatus @default(ACTIVE)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  isDeleted   Boolean    @default(false)
+  brandId     Int
+  brand       Brand      @relation("brandandbranch",fields:[brandId], references: [id])
+  users       User[]     @relation("branch")
 }
 
 model GymPackage {
@@ -99,6 +128,8 @@ model GymPackage {
   isDeleted    Boolean                @default(false)
   createdBy    User?                  @relation("PackageCreator", fields: [createdById], references: [id])
   assignments  MembershipAssignment[] @relation("PackageMembershipAssignments")
+  brandId      Int?
+  brand        Brand?                 @relation("brandandgympackage",fields:[brandId], references:[id])
 }
 
 model MembershipAssignment {
@@ -153,6 +184,8 @@ model Booking {
   status          BookingStatus @default(PENDING)
   atttended       Boolean       @default(false)
   note            String?
+  brandId         Int
+  brand           Brand         @relation("brandandbooking", fields:[brandId], references: [id])
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 }
