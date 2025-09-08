@@ -24,11 +24,11 @@ http {
 
     server {
         listen 443 ssl;
-        server_name testsupa.duckdns.org;
+        server_name supagymbackend.duckdns.org;
 
         # SSL certificates
-        ssl_certificate /etc/letsencrypt/live/testsupa.duckdns.org/fullchain.pem;
-        ssl_certificate_key /etc/letsencrypt/live/testsupa.duckdns.org/privkey.pem;
+        ssl_certificate /etc/letsencrypt/live/supagymbackend.duckdns.org/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/supagymbackend.duckdns.org/privkey.pem;
 
         # SSL settings
         ssl_protocols TLSv1.2 TLSv1.3;
