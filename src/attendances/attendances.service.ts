@@ -223,6 +223,8 @@ export class AttendancesService {
               : 'ABSENT',
           checkIn: getUpdateValue(updateDto?.checkIn, exists.checkIn),
           checkOut: getUpdateValue(updateDto?.checkOut, exists.checkOut),
+          branchId: updateDto.branchId ?? null, // optional
+          brandId: updateDto.brandId ?? null,
           updatedAt: currentTime,
         },
         include: { user: true },

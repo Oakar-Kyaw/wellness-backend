@@ -1,27 +1,28 @@
-import { Expose, Type } from "class-transformer";
+import { Expose, Transform, Type } from 'class-transformer';
 import {
   IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsBoolean,
   Min,
   ValidateNested,
-} from "class-validator";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { CreateMembershipAssignmentDto } from "../../membership-assigments/dto/create-membershipassigment.dto";
+} from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
 
 export class CreateGymPackageDto {
   @Expose()
   @IsNotEmpty()
   @IsString()
-  @ApiProperty({ example: "Premium Fitness Package" })
+  @ApiProperty({ example: 'Premium Fitness Package' })
   readonly title: string;
 
   @Expose()
   @IsOptional()
   @IsString()
-  @ApiPropertyOptional({ example: "Full access to gym and classes for 3 months" })
+  @ApiPropertyOptional({
+    example: 'Full access to gym and classes for 3 months',
+  })
   readonly description?: string;
 
   @Expose()
@@ -29,6 +30,9 @@ export class CreateGymPackageDto {
   @IsInt()
   @Min(0)
   @ApiProperty({ example: 299, minimum: 0 })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
   readonly price: number;
 
   @Expose()
@@ -36,12 +40,18 @@ export class CreateGymPackageDto {
   @IsInt()
   @Min(1)
   @ApiProperty({ example: 90, minimum: 1 })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
   readonly durationDays: number;
 
   @Expose()
   @IsOptional()
   @IsInt()
   @ApiPropertyOptional({ example: 5 })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
   readonly createdById?: number;
 
   @Expose()
@@ -49,4 +59,12 @@ export class CreateGymPackageDto {
   @ValidateNested({ each: true })
   @Type(() => CreateMembershipAssignmentDto)
   readonly assignments?: CreateMembershipAssignmentDto[];
+
+  @Expose()
+  @IsInt()
+  @ApiProperty({ example: 3 })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
+  readonly brandId: number;
 }

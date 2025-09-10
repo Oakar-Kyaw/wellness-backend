@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { IMembershipAssignmentInfoDto } from '../../membership-assigments/dto/membership-assignment-response.dto';
 import { IUserInfoDto } from '../../users/dto/user-response.dto';
+import { IBrandResponse } from 'src/brand/dto/brand-reponse.dto';
 
 export class GymPackageResponseWithRelationsDto {
   @ApiProperty({ example: 1 })
@@ -12,7 +13,10 @@ export class GymPackageResponseWithRelationsDto {
   @Expose()
   title: string;
 
-  @ApiProperty({ example: 'Trainer-led group sessions for small groups', nullable: true })
+  @ApiProperty({
+    example: 'Trainer-led group sessions for small groups',
+    nullable: true,
+  })
   @Expose()
   description?: string;
 
@@ -49,11 +53,19 @@ export class GymPackageResponseWithRelationsDto {
   @Expose()
   @Type(() => IUserInfoDto)
   createdBy?: IUserInfoDto;
+
+  @Expose()
+  @ApiProperty({ example: 3 })
+  brandId: number;
+
+  @Expose()
+  @Type(() => IBrandResponse)
+  brand: IBrandResponse;
 }
 
 //expose for other model
 export class IGymPackageResponse {
-   @ApiProperty({ example: 1 })
+  @ApiProperty({ example: 1 })
   @Expose()
   id: number;
 
@@ -61,7 +73,10 @@ export class IGymPackageResponse {
   @Expose()
   title: string;
 
-  @ApiProperty({ example: 'Trainer-led group sessions for family groups', nullable: true })
+  @ApiProperty({
+    example: 'Trainer-led group sessions for family groups',
+    nullable: true,
+  })
   @Expose()
   description?: string;
 
@@ -152,4 +167,3 @@ export class DeleteGymPackageByIDResponseDto {
   @Type(() => GymPackageResponseWithRelationsDto)
   data: GymPackageResponseWithRelationsDto;
 }
-
