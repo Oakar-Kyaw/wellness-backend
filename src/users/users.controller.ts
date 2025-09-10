@@ -77,8 +77,10 @@ export class UsersController {
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  async findAll(@Query() role: { role: string }) {
-    return this.usersService.findAll(role);
+  async findAll(
+    @Query() query: { role: string; brand: number; branch: number },
+  ) {
+    return this.usersService.findAll(query);
   }
 
   @Serialize(UserByIdResponseDto)

@@ -116,11 +116,12 @@ export class UsersService {
     }
   }
 
-  async findAll(roleData?: { role?: string }) {
+  async findAll(query?: { role?: string; brand?: number; branch?: number }) {
     try {
       const where: Prisma.UserWhereInput = { isDeleted: false };
-      if (roleData?.role) where.role = roleData.role.toUpperCase() as Role;
-
+      if (query?.role) where.role = query.role.toUpperCase() as Role;
+      if (query?.brand) where.brandId = query.brand;
+      if (query?.branch) where.branchId = query.branch;
       const users = await this.prisma.user.findMany({
         where,
         orderBy: { id: 'asc' },

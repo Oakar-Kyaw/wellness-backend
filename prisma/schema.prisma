@@ -98,8 +98,10 @@ model Brand {
   // Relations
   users       User[]     @relation("brand")
   gymPackages GymPackage[] @relation("brandandgympackage")
-  bookings    Booking[]   @relation("brandandbooking")
   branches    Branch[]     @relation("brandandbranch")
+  attendances Attendance[] @relation("brandandattendance")
+  bookings    Booking[]    @relation("brandandbooking")
+  memberships MembershipAssignment[]  @relation("BrandAndMembership")
 }
 
 model Branch {
@@ -114,6 +116,8 @@ model Branch {
   brandId     Int
   brand       Brand      @relation("brandandbranch",fields:[brandId], references: [id])
   users       User[]     @relation("branch")
+  attendances Attendance[] @relation("branchandattendance")
+  bookings    Booking[]    @relation("branchandbooking")
 }
 
 model GymPackage {
@@ -146,6 +150,8 @@ model MembershipAssignment {
   member    User       @relation("MemberMembershipAssignments", fields: [memberId], references: [id])
   package   GymPackage @relation("PackageMembershipAssignments", fields: [packageId], references: [id])
   trainer   User?      @relation("TrainerMembershipAssignments", fields: [trainerId], references: [id])
+  brandId   Int?
+  brand     Brand?      @relation("BrandAndMembership", fields:[brandId], references:[id])
   trainerRate Int?
 
   @@index([memberId])
@@ -164,9 +170,13 @@ model Attendance {
 
   status     AttendanceStatus @default(PRESENT) // Enum for attendance status (present, absent, etc.)
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  isDeleted Boolean    @default(false)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  isDeleted  Boolean    @default(false)
+  brandId    Int?
+  brand      Brand?     @relation("brandandattendance",fields:[brandId], references:[id])
+  branchId   Int?
+  branch     Branch?    @relation("branchandattendance",fields:[branchId], references:[id])
 
   @@unique([userId, date])
 }
@@ -188,6 +198,8 @@ model Booking {
   brand           Brand         @relation("brandandbooking", fields:[brandId], references: [id])
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
+  branchId        Int?
+  branch          Branch?       @relation("branchandbooking",fields:[branchId], references:[id])
 }
 
 model BlacklistToken {
