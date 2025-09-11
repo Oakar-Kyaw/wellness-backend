@@ -8,7 +8,6 @@ import { PrismaService } from '../shared/prisma/prisma.service';
 import { CreateMembershipAssignmentDto } from './dto/create-membershipassigment.dto';
 import { UpdateMembershipassigmentDto } from './dto/update-membershipassigment.dto';
 import moment from 'moment-timezone';
-import { getUpdateValue } from '../shared/utils/checkNull';
 import { AuthenticatedRequest } from 'src/gym-packages/gym-packages.service';
 
 @Injectable()
@@ -90,13 +89,19 @@ export class MembershipassigmentsService {
     };
   }
 
-  async findAll() {
+  async findAll(queryData: { brandId?: number }) {
+    const { brandId } = queryData;
+    const query: { isDeleted: boolean; brandId?: number } = {
+      isDeleted: false,
+    };
+    if (brandId) query.brandId = Number(brandId);
     const assignments = await this.prisma.membershipAssignment.findMany({
-      where: { isDeleted: false },
+      where: query,
       include: {
         member: true,
         package: true,
         trainer: true,
+        brand: true,
       },
     });
     return {
@@ -113,6 +118,7 @@ export class MembershipassigmentsService {
         member: true,
         package: true,
         trainer: true,
+        brand: true,
       },
     });
 
@@ -157,14 +163,12 @@ export class MembershipassigmentsService {
       data: {
         memberId: updateDto?.memberId,
         packageId: updateDto?.packageId,
+        brandId: updateDto?.brandId ?? null,
         startDate: updateDto?.startDate,
         endDate: updateDto?.endDate,
         status: updateDto?.status,
-        trainerId: getUpdateValue(updateDto?.trainerId, assignment?.trainerId),
-        trainerRate: getUpdateValue(
-          updateDto?.trainerRate,
-          assignment?.trainerRate,
-        ),
+        trainerId: updateDto?.trainerId,
+        trainerRate: updateDto?.trainerRate,
         updatedAt: moment()
           .tz('Asia/Yangon')
           .format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
@@ -173,6 +177,7 @@ export class MembershipassigmentsService {
         member: true,
         package: true,
         trainer: true,
+        brand: true,
       },
     });
 

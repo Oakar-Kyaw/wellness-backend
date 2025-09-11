@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Request,
+  Query,
+} from '@nestjs/common';
 import { MembershipassigmentsService } from './membership-assigments.service';
 import { UpdateMembershipassigmentDto } from './dto/update-membershipassigment.dto';
 import { CreateMembershipAssignmentDto } from './dto/create-membershipassigment.dto';
@@ -10,13 +20,19 @@ import {
   GetMembershipAssignmentByIDResponseDto,
 } from './dto/membership-assignment-response.dto'; // adjust path if needed
 import { ApiResponse, ApiTags, ApiBody, ApiParam } from '@nestjs/swagger';
-import { ExistedDataResponseDto, ServerErrorResponseDto, UnauthorizeResponseDto } from '../shared/interceptor/error-response.dto';
+import {
+  ExistedDataResponseDto,
+  ServerErrorResponseDto,
+  UnauthorizeResponseDto,
+} from '../shared/interceptor/error-response.dto';
 import { Serialize } from '../shared/interceptor/response.interceptor';
 
 @ApiTags('Membership Assignments')
 @Controller('api/v1/membership-assigments')
 export class MembershipassigmentsController {
-  constructor(private readonly membershipassigmentsService: MembershipassigmentsService) {}
+  constructor(
+    private readonly membershipassigmentsService: MembershipassigmentsService,
+  ) {}
 
   @Post()
   @ApiBody({ type: CreateMembershipAssignmentDto })
@@ -26,18 +42,20 @@ export class MembershipassigmentsController {
     type: CreateMembershipAssignmentResponseDto,
   })
   @ApiResponse({
-      status: 403,
-      description: "Existed_Data",
-      type: ExistedDataResponseDto
-    })
+    status: 403,
+    description: 'Existed_Data',
+    type: ExistedDataResponseDto,
+  })
   @ApiResponse({
-      status: 500,
-      description: "Internal Server Error",
-      type: ServerErrorResponseDto,
-    })
+    status: 500,
+    description: 'Internal Server Error',
+    type: ServerErrorResponseDto,
+  })
   @Serialize(CreateMembershipAssignmentResponseDto)
   create(@Body() createMembershipassigmentDto: CreateMembershipAssignmentDto) {
-    return this.membershipassigmentsService.create(createMembershipassigmentDto);
+    return this.membershipassigmentsService.create(
+      createMembershipassigmentDto,
+    );
   }
 
   @Get()
@@ -48,12 +66,12 @@ export class MembershipassigmentsController {
   })
   @ApiResponse({
     status: 500,
-    description: "Internal Server Error",
+    description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
   @Serialize(MembershipAssignmentListResponseDto)
-  findAll() {
-    return this.membershipassigmentsService.findAll();
+  findAll(@Query() queryData: { brandId?: number; branchId?: number }) {
+    return this.membershipassigmentsService.findAll(queryData);
   }
 
   @Get(':id')
@@ -61,11 +79,11 @@ export class MembershipassigmentsController {
   @ApiResponse({
     status: 200,
     description: 'MEMBERSHIP_ASSIGNMENT_BY_ID',
-    type: GetMembershipAssignmentByIDResponseDto, 
+    type: GetMembershipAssignmentByIDResponseDto,
   })
   @ApiResponse({
     status: 500,
-    description: "Internal Server Error",
+    description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
   @Serialize(GetMembershipAssignmentByIDResponseDto)
@@ -83,21 +101,25 @@ export class MembershipassigmentsController {
   })
   @ApiResponse({
     status: 401,
-    description: "You cannot update package",
+    description: 'You cannot update package',
     type: UnauthorizeResponseDto,
   })
   @ApiResponse({
     status: 500,
-    description: "Internal Server Error",
+    description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
   @Serialize(UpdateMembershipAssignmentResponseDto)
   update(
     @Param('id') id: string,
     @Body() updateMembershipassigmentDto: UpdateMembershipassigmentDto,
-    @Request() req
+    @Request() req,
   ) {
-    return this.membershipassigmentsService.update(+id, updateMembershipassigmentDto, req);
+    return this.membershipassigmentsService.update(
+      +id,
+      updateMembershipassigmentDto,
+      req,
+    );
   }
 
   @Delete(':id')
@@ -109,7 +131,7 @@ export class MembershipassigmentsController {
   })
   @ApiResponse({
     status: 500,
-    description: "Internal Server Error",
+    description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
   @Serialize(DeleteMembershipAssignmentResponseDto)

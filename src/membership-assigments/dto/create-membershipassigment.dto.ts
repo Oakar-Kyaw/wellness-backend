@@ -19,12 +19,17 @@ export class CreateMembershipAssignmentDto {
   @Expose()
   @IsNotEmpty()
   @IsInt()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
   @ApiProperty({ example: 11 })
   readonly memberId: number;
 
   @Expose()
-  @IsNotEmpty()
   @IsInt()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
   @ApiProperty({ example: 2 })
   readonly packageId: number;
 
@@ -59,6 +64,9 @@ export class CreateMembershipAssignmentDto {
   @Expose()
   @IsOptional()
   @IsInt()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
   @ApiPropertyOptional({ example: 11 })
   readonly trainerId?: number;
 
@@ -72,6 +80,9 @@ export class CreateMembershipAssignmentDto {
   @IsOptional()
   @IsInt()
   @Min(0)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
   @ApiPropertyOptional({ example: 10000, minimum: 0 })
   readonly trainerRate?: number;
 

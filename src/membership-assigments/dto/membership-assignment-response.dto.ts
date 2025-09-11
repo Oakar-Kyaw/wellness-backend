@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { IGymPackageResponse } from '../../gym-packages/dto/gym-package-response.dto';
 import { IUserInfoDto } from '../../users/dto/user-response.dto';
+import { IBrandResponse } from 'src/brand/dto/brand-reponse.dto';
 
 export class IMembershipAssignmentInfoDto {
   @ApiProperty({ example: 1 })
@@ -53,7 +54,12 @@ export class IMembershipAssignmentInfoDto {
 
   @Expose()
   @ApiPropertyOptional({ example: '2', type: Number })
-  readonly brandId?: number;
+  brandId?: number;
+
+  @ApiProperty({ type: () => IBrandResponse })
+  @Expose()
+  @Type(() => IBrandResponse)
+  brand: IBrandResponse;
 }
 
 // Base response with generic success/message/data
