@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { IGymPackageResponse } from '../../gym-packages/dto/gym-package-response.dto';
 import { IUserInfoDto } from '../../users/dto/user-response.dto';
@@ -46,10 +46,14 @@ export class IMembershipAssignmentInfoDto {
   @Type(() => IUserInfoDto)
   trainer?: IUserInfoDto | null;
 
-  @ApiProperty({ type: () => IGymPackageResponse})
+  @ApiProperty({ type: () => IGymPackageResponse })
   @Expose()
   @Type(() => IGymPackageResponse)
   package: IGymPackageResponse;
+
+  @Expose()
+  @ApiPropertyOptional({ example: '2', type: Number })
+  readonly brandId?: number;
 }
 
 // Base response with generic success/message/data
@@ -104,7 +108,9 @@ export class DeleteMembershipAssignmentResponseDto extends BaseMembershipAssignm
   declare data: IMembershipAssignmentInfoDto;
 }
 
-export class MembershipAssignmentListResponseDto extends BaseMembershipAssignmentResponseDto<IMembershipAssignmentInfoDto[]> {
+export class MembershipAssignmentListResponseDto extends BaseMembershipAssignmentResponseDto<
+  IMembershipAssignmentInfoDto[]
+> {
   @ApiProperty({ example: 'LIST_OF_MEMBERSHIP_ASSIGNMENTS' })
   message: string = 'LIST_OF_MEMBERSHIP_ASSIGNMENTS';
 

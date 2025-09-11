@@ -1,4 +1,4 @@
-import { Transform, Expose, Type } from "class-transformer";
+import { Transform, Expose } from 'class-transformer';
 import {
   IsInt,
   IsNotEmpty,
@@ -7,12 +7,12 @@ import {
   IsEnum,
   IsBoolean,
   Min,
-} from "class-validator";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+} from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export enum Status {
-  ACTIVE = "ACTIVE",
-  EXPIRED = "EXPIRED",
+  ACTIVE = 'ACTIVE',
+  EXPIRED = 'EXPIRED',
 }
 
 export class CreateMembershipAssignmentDto {
@@ -32,14 +32,22 @@ export class CreateMembershipAssignmentDto {
   @IsNotEmpty()
   @IsDateString()
   @Transform(({ value }) => (value ? new Date(value).toISOString() : null))
-  @ApiProperty({ example: "2025-09-01T00:00:00.000Z", type: String, format: "date-time" })
+  @ApiProperty({
+    example: '2025-09-01T00:00:00.000Z',
+    type: String,
+    format: 'date-time',
+  })
   readonly startDate: string;
 
   @Expose()
   @IsNotEmpty()
   @IsDateString()
   @Transform(({ value }) => (value ? new Date(value).toISOString() : null))
-  @ApiProperty({ example: "2025-12-01T00:00:00.000Z", type: String, format: "date-time" })
+  @ApiProperty({
+    example: '2025-12-01T00:00:00.000Z',
+    type: String,
+    format: 'date-time',
+  })
   readonly endDate: string;
 
   @Expose()
@@ -66,4 +74,13 @@ export class CreateMembershipAssignmentDto {
   @Min(0)
   @ApiPropertyOptional({ example: 10000, minimum: 0 })
   readonly trainerRate?: number;
+
+  @Expose()
+  @IsOptional()
+  @IsInt()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
+  @ApiPropertyOptional({ example: '2', type: Number })
+  readonly brandId?: number;
 }

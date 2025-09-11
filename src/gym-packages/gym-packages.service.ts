@@ -9,7 +9,7 @@ import { CreateGymPackageDto } from './dto/create-gympackage.dto';
 import { UpdateGympackageDto } from './dto/update-gympackage.dto';
 import moment from 'moment-timezone';
 
-interface AuthenticatedRequest extends Request {
+export interface AuthenticatedRequest extends Request {
   user?: { id: number };
 }
 
