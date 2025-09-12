@@ -15,11 +15,14 @@ import {
   IsBoolean,
   ValidateNested,
 } from 'class-validator';
-import { Gender, Role } from '@prisma/client';
+import { Gender, Role, MartialStatus } from '@prisma/client';
 import { CreateAttendanceDto } from '../../attendances/dto/create-attendance.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
 import { CreateGymPackageDto } from '../../gym-packages/dto/create-gympackage.dto';
+import { IBrandResponse } from 'src/brand/dto/brand-reponse.dto';
+import { CreateBranchDto } from 'src/branch/dto/create-branch.dto';
+import { CreateBrandDto } from 'src/brand/dto/create-brand.dto';
 
 export class CreateUserWithProfileDto {
   // -------- User Base --------
@@ -56,6 +59,31 @@ export class CreateUserWithProfileDto {
   @IsNotEmpty()
   @IsEnum(Role)
   readonly role: Role;
+
+  @ApiProperty({
+    description: 'Martial Status of the user',
+    enum: MartialStatus,
+    example: `${MartialStatus.SINGLE} | ${MartialStatus.MARRIED}`,
+  })
+  @Expose()
+  @IsOptional()
+  @IsEnum(MartialStatus)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.toUpperCase() : value,
+  )
+  readonly martialStatus: MartialStatus;
+
+  @ApiProperty({
+    description: 'NRC Number',
+    example: '3/pkn(n)xxxx',
+  })
+  @Expose()
+  @IsOptional()
+  @IsString()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  readonly identification: string;
 
   @ApiProperty({
     description: 'User password',
@@ -117,10 +145,12 @@ export class CreateUserWithProfileDto {
     example: '1990-01-01T00:00:00.000Z',
   })
   @Expose()
-  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.MEMBER)
   @IsOptional()
   @IsDateString()
-  readonly dateOfBirth?: string;
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? new Date(value).toISOString() : null,
+  )
+  readonly dateOfBirth?: Date;
 
   @ApiPropertyOptional({
     description: 'Weight in kg (for members only)',
@@ -250,4 +280,18 @@ export class CreateUserWithProfileDto {
   @ValidateNested({ each: true })
   @Type(() => CreateMembershipAssignmentDto)
   readonly trainerMemberships?: CreateMembershipAssignmentDto[];
+
+  @Expose()
+  @IsArray()
+  //@Type(()=> IBrandResponse)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? JSON.parse(value) : value,
+  )
+  readonly brandList?: number[];
+
+  @Expose()
+  @IsArray()
+  @IsOptional()
+  //@Type(()=> IBrandResponse)
+  readonly branchList?: CreateBranchDto[];
 }

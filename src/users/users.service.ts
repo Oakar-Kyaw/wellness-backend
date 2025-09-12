@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { Prisma, Role, User } from '@prisma/client';
+import { Prisma, Role, User, MartialStatus } from '@prisma/client';
 import { PrismaService } from '../shared/prisma/prisma.service';
 import { CreateUserWithProfileDto } from './dto/create-user.dto';
 import { UpdateUserWithProfileDto } from './dto/update-user.dto';
@@ -27,6 +27,7 @@ export class UsersService {
       if (createUserDto.email) conditions.push({ email: createUserDto.email });
       if (createUserDto.phone) conditions.push({ phone: createUserDto.phone });
 
+      console.log('conditions', createUserDto);
       const existingUser = await this.prisma.user.findFirst({
         where: conditions.length > 0 ? { OR: conditions } : undefined,
       });
@@ -36,13 +37,33 @@ export class UsersService {
 
       const hashedPass = await hashedPassword(createUserDto.password);
 
+      console.log('create user dto', createUserDto);
+
       const userData: Prisma.UserCreateInput = {
         name: createUserDto.name,
         email: createUserDto.email,
         gender: createUserDto.gender,
+        dateOfBirth: createUserDto.dateOfBirth ?? null,
+        martialStatus:
+          createUserDto.martialStatus.toUpperCase() as MartialStatus,
+        identification: createUserDto.identification,
         password: hashedPass,
         phone: createUserDto.phone,
         role: createUserDto.role,
+        memberBrandList: createUserDto.brandList?.length
+          ? {
+              connect: createUserDto.brandList.map((brandId) => ({
+                id: Number(brandId),
+              })),
+            }
+          : undefined,
+        memberBranchList: createUserDto.branchList?.length
+          ? {
+              connect: createUserDto.branchList.map((branchId) => ({
+                id: Number(branchId),
+              })),
+            }
+          : undefined,
         brand: createUserDto.brandId
           ? { connect: { id: createUserDto.brandId } }
           : undefined,
@@ -70,7 +91,6 @@ export class UsersService {
           userData.memberProfile = {
             create: {
               memberCode: createUserDto.memberCode ?? null,
-              dateOfBirth: createUserDto.dateOfBirth ?? null,
               weight: createUserDto.weight ? Number(createUserDto.weight) : 0,
               height: createUserDto.height ? Number(createUserDto.height) : 0,
             },
@@ -292,13 +312,11 @@ export class UsersService {
             upsert: {
               create: {
                 memberCode: updateUserDto.memberCode ?? null,
-                dateOfBirth: updateUserDto.dateOfBirth ?? null,
                 weight: updateUserDto.weight ? Number(updateUserDto.weight) : 0,
                 height: updateUserDto.height ? Number(updateUserDto.height) : 0,
               },
               update: {
                 memberCode: updateUserDto.memberCode ?? null,
-                dateOfBirth: updateUserDto.dateOfBirth ?? null,
                 weight: updateUserDto.weight ? Number(updateUserDto.weight) : 0,
                 height: updateUserDto.height ? Number(updateUserDto.height) : 0,
               },

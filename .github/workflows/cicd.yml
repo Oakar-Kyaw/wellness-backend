@@ -54,7 +54,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Deploy via SSH using Docker Compose
+      - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.DROPLET_HOST }}
@@ -72,52 +72,62 @@ jobs:
             TEMP_API="supacart-gym-api-temp"
             TEMP_NGINX="nginx-temp"
 
-            # Pull latest images
-            docker compose pull
+            echo "🔹 Ensure Docker network exists..."
+            docker network create gym-net || true
 
+            echo "🔹 Pull latest images..."
+            docker pull $DOCKER_USER/supacart-gym-api:$TAG
+            docker pull $DOCKER_USER/nginx-proxy:$TAG
+
+            echo "🔹 Remove old temp containers..."
             for c in $TEMP_API $TEMP_NGINX; do
               if [ "$(docker ps -aq -f name=^$c$)" ]; then
-                echo "Removing existing container $c..."
-                
                 docker rm -f $c
               fi
             done
-            
-            # Run API on 5001
-            docker run -d --name $TEMP_API -p 5001:5000 --env-file .env $DOCKER_USER/supacart-gym-api:$TAG
 
-            # Run Nginx on 8081 and link to temp API
-            docker run -d --name $TEMP_NGINX -p 8081:80 --link $TEMP_API:supacart-gym-api --env-file .env $DOCKER_USER/nginx-proxy:$TAG
+            echo "🔹 Run temp API..."
+            docker run -d \
+              --name $TEMP_API \
+              --network gym-net \
+              --network-alias supacart-gym-api \
+              -p 5001:5000 \
+              --env-file .env \
+              $DOCKER_USER/supacart-gym-api:$TAG
 
-            # Wait for temp API health
-            echo "Waiting for temp API to be healthy..."
+            echo "🔹 Run temp Nginx..."
+            docker run -d \
+              --name $TEMP_NGINX \
+              --network gym-net \
+              -p 8081:80 \
+              -p 8443:443 \
+              --env-file .env \
+              $DOCKER_USER/nginx-proxy:$TAG
+
+            echo "🔹 Health check temp Nginx..."
             HEALTHY=false
             for i in $(seq 1 10); do
-              if curl -fsS http://localhost:8081 >/dev/null 2>&1; then
+              if curl -fsS http://supagymbackend.duckdns.org:8081 >/dev/null 2>&1; then
                 HEALTHY=true
                 break
               fi
-              echo "❌ Temp API not healthy yet (try $i/10). Retrying in 3s..."
+              echo "❌ Not healthy yet (try $i/10)..."
               sleep 3
-            done
+            done                                                                                                                                                                                                                                                                      
 
             if [ "$HEALTHY" != true ]; then
-              echo "🚨 Temp API failed health check. Rolling back..."
-              docker rm -f supacart-gym-api-temp nginx-temp
+              echo "🚨 Health check failed. Rolling back..."
+              docker rm -f $TEMP_API $TEMP_NGINX
               exit 1
             fi
 
-            echo "✅ Temp API healthy. Switching live containers..."
+            echo "✅ Temp containers healthy. Switching live..."
 
-            # Stop live container
             docker compose down
-
-            # Start new containers on live ports
             docker compose up -d
 
-            # Remove temporary containers (if any remain)
-            docker rm -f $TEMP_API $TEMP_NGINX
+            echo "🧹 Cleaning temp..."
+            docker rm -f $TEMP_API $TEMP_NGINX || true
+            docker image prune -af || true
 
-            echo "✅ Deployment complete. Old containers replaced safely."
-            # Optional: cleanup unused images
-            docker image prune -af
+            echo "🎉 Deployment complete!"

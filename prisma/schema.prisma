@@ -10,42 +10,45 @@ datasource db {
 model User {
   id                 Int                    @id @default(autoincrement())
   email              String                 @unique
-  photoUrl           String?
-  gender             Gender                 @default(MALE)
-  name               String               
   password           String
-  phone              String                 
+  phone              String
   role               Role                   @default(MEMBER)
   createdAt          DateTime               @default(now())
   updatedAt          DateTime               @updatedAt
   isDeleted          Boolean                @default(false)
+  name               String
+  age                Int?
+  photoUrl           String?
+  brandId            Int?
+  gender             Gender                 @default(MALE)
+  branchId           Int?
+  dateOfBirth        DateTime?
+  identification     String?
+  martialStatus      MartialStatus?         @default(Single)
+  attendance         Attendance[]           @relation("attendance")
+  session            Booking[]              @relation("TrainerSession")
+  financeProfile     FinanceProfile?
   gymPackages        GymPackage[]           @relation("PackageCreator")
+  managerProfile     ManagerProfile?
   memberProfile      MemberProfile?
   memberships        MembershipAssignment[] @relation("MemberMembershipAssignments")
   trainerMemberships MembershipAssignment[] @relation("TrainerMembershipAssignments")
-  trainerProfile     TrainerProfile?
   saleProfile        SaleProfile?
-  financeProfile     FinanceProfile?
-  managerProfile     ManagerProfile?
-  attendance         Attendance[]           @relation("attendance")
-  session            Booking[]              @relation("TrainerSession")
-  brandId            Int?
-  brand              Brand?                 @relation("brand", fields:[brandId], references:[id])
-  branchId           Int?
-  branch             Branch?                @relation("branch", fields:[branchId], references: [id])
-  memberBrandList    Brand[]                @relation("brandlistformember")
+  trainerProfile     TrainerProfile?
+  branch             Branch?                @relation("branch", fields: [branchId], references: [id])
+  brand              Brand?                 @relation("brand", fields: [brandId], references: [id])
   memberBranchList   Branch[]               @relation("branchlistformember")
+  memberBrandList    Brand[]                @relation("brandlistformember")
 }
 
 model MemberProfile {
-  id          Int       @id @default(autoincrement())
-  userId      Int       @unique
-  memberCode  String?
-  dateOfBirth DateTime?
-  weight      Float?
-  height      Float?
-  isDeleted   Boolean   @default(false)
-  user        User      @relation(fields: [userId], references: [id])
+  id         Int     @id @default(autoincrement())
+  userId     Int     @unique
+  weight     Float?
+  height     Float?
+  isDeleted  Boolean @default(false)
+  memberCode String?
+  user       User    @relation(fields: [userId], references: [id])
 }
 
 model TrainerProfile {
@@ -53,75 +56,71 @@ model TrainerProfile {
   userId      Int      @unique
   bio         String?
   specialties String[]
-  //for achievement certificate
-  achievement String[]
   yearsOfExp  Int?
   isDeleted   Boolean  @default(false)
+  achievement String[]
   user        User     @relation(fields: [userId], references: [id])
 }
 
 model SaleProfile {
-  id          Int      @id @default(autoincrement())
-  userId      Int      @unique
-  salary      Int?
-  isDeleted   Boolean  @default(false)
-  user        User     @relation(fields: [userId], references: [id])     
+  id        Int     @id @default(autoincrement())
+  userId    Int     @unique
+  salary    Int?
+  isDeleted Boolean @default(false)
+  user      User    @relation(fields: [userId], references: [id])
 }
 
 model FinanceProfile {
-  id                  Int      @id @default(autoincrement())
-  userId              Int      @unique
-  responsibility      String?
-  isDeleted           Boolean  @default(false)
-  user                User     @relation(fields: [userId], references: [id])     
+  id             Int     @id @default(autoincrement())
+  userId         Int     @unique
+  responsibility String?
+  isDeleted      Boolean @default(false)
+  user           User    @relation(fields: [userId], references: [id])
 }
 
 model ManagerProfile {
-  id         Int     @id @default(autoincrement())
-  userId     Int     @unique
-  manage     String?
-  isDeleted  Boolean @default(false)
-  user       User    @relation(fields: [userId], references: [id])     
+  id        Int     @id @default(autoincrement())
+  userId    Int     @unique
+  manage    String?
+  isDeleted Boolean @default(false)
+  user      User    @relation(fields: [userId], references: [id])
 }
 
-
 model Brand {
-  id                  Int                       @id @default(autoincrement())
-  name                String
-  logoUrl             String?
-  email               String?
-  phone               String
-  address             String?
-  status              BrandStatus               @default(ACTIVE)
-  createdAt           DateTime                  @default(now())
-  updatedAt           DateTime                  @updatedAt
-  isDeleted           Boolean                   @default(false)
-
-  // Relations        
-  users               User[]                    @relation("brand")
-  gymPackages         GymPackage[]              @relation("brandandgympackage")
-  branches            Branch[]                  @relation("brandandbranch")
-  attendances         Attendance[]              @relation("brandandattendance")
-  bookings            Booking[]                 @relation("brandandbooking")
-  memberships         MembershipAssignment[]    @relation("BrandAndMembership")
-  memberList          User[]                    @relation("brandlistformember")
+  id          Int                    @id @default(autoincrement())
+  name        String
+  logoUrl     String?
+  email       String?
+  phone       String
+  address     String?
+  status      BrandStatus            @default(ACTIVE)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  isDeleted   Boolean                @default(false)
+  attendances Attendance[]           @relation("brandandattendance")
+  bookings    Booking[]              @relation("brandandbooking")
+  branches    Branch[]               @relation("brandandbranch")
+  gymPackages GymPackage[]           @relation("brandandgympackage")
+  memberships MembershipAssignment[] @relation("BrandAndMembership")
+  users       User[]                 @relation("brand")
+  memberList  User[]                 @relation("brandlistformember")
 }
 
 model Branch {
-  id          Int                 @id @default(autoincrement())
+  id          Int          @id @default(autoincrement())
   name        String
   phone       String
   address     String?
-  status      BrandStatus         @default(ACTIVE)
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
-  isDeleted   Boolean             @default(false)
-  brandId     Int         
-  brand       Brand               @relation("brandandbranch",fields:[brandId], references: [id])
-  users       User[]              @relation("branch")
-  attendances Attendance[]        @relation("branchandattendance")
-  bookings    Booking[]           @relation("branchandbooking")
-  memberList  User[]              @relation("branchlistformember")
+  status      BrandStatus  @default(ACTIVE)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  isDeleted   Boolean      @default(false)
+  brandId     Int
+  attendances Attendance[] @relation("branchandattendance")
+  bookings    Booking[]    @relation("branchandbooking")
+  brand       Brand        @relation("brandandbranch", fields: [brandId], references: [id])
+  users       User[]       @relation("branch")
+  memberList  User[]       @relation("branchlistformember")
 }
 
 model GymPackage {
@@ -134,81 +133,77 @@ model GymPackage {
   updatedAt    DateTime               @updatedAt
   createdById  Int?
   isDeleted    Boolean                @default(false)
+  brandId      Int?
+  brand        Brand?                 @relation("brandandgympackage", fields: [brandId], references: [id])
   createdBy    User?                  @relation("PackageCreator", fields: [createdById], references: [id])
   assignments  MembershipAssignment[] @relation("PackageMembershipAssignments")
-  brandId      Int?
-  brand        Brand?                 @relation("brandandgympackage",fields:[brandId], references:[id])
 }
 
 model MembershipAssignment {
-  id        Int        @id @default(autoincrement())
-  memberId  Int
-  packageId Int?
-  startDate DateTime
-  endDate   DateTime
-  status    Status     @default(ACTIVE)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  trainerId Int?
-  isDeleted Boolean    @default(false)
-  member    User       @relation("MemberMembershipAssignments", fields: [memberId], references: [id])
-  package   GymPackage? @relation("PackageMembershipAssignments", fields: [packageId], references: [id])
-  trainer   User?      @relation("TrainerMembershipAssignments", fields: [trainerId], references: [id])
-  brandId   Int?
-  brand     Brand?      @relation("BrandAndMembership", fields:[brandId], references:[id])
+  id          Int         @id @default(autoincrement())
+  memberId    Int
+  packageId   Int?
+  startDate   DateTime
+  endDate     DateTime
+  status      Status      @default(ACTIVE)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  trainerId   Int?
+  isDeleted   Boolean     @default(false)
   trainerRate Int?
+  brandId     Int?
+  brand       Brand?      @relation("BrandAndMembership", fields: [brandId], references: [id])
+  member      User        @relation("MemberMembershipAssignments", fields: [memberId], references: [id])
+  package     GymPackage? @relation("PackageMembershipAssignments", fields: [packageId], references: [id])
+  trainer     User?       @relation("TrainerMembershipAssignments", fields: [trainerId], references: [id])
 
   @@index([memberId])
   @@index([packageId])
 }
 
-//Attendance
 model Attendance {
-  id         Int      @id @default(autoincrement())
-  user       User     @relation( "attendance",fields: [userId], references: [id])
-  userId     Int
-
-  date       DateTime  // The date of attendance (just the day, time can be ignored or normalized)
-  checkIn    String? // Optional check-in time
-  checkOut   String? // Optional check-out time
-
-  status     AttendanceStatus @default(PRESENT) // Enum for attendance status (present, absent, etc.)
-
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
-  isDeleted  Boolean    @default(false)
-  brandId    Int?
-  brand      Brand?     @relation("brandandattendance",fields:[brandId], references:[id])
-  branchId   Int?
-  branch     Branch?    @relation("branchandattendance",fields:[branchId], references:[id])
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  date      DateTime
+  checkIn   String?
+  checkOut  String?
+  status    AttendanceStatus @default(PRESENT)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  isDeleted Boolean          @default(false)
+  branchId  Int?
+  brandId   Int?
+  branch    Branch?          @relation("branchandattendance", fields: [branchId], references: [id])
+  brand     Brand?           @relation("brandandattendance", fields: [brandId], references: [id])
+  user      User             @relation("attendance", fields: [userId], references: [id])
 
   @@unique([userId, date])
 }
 
 model Booking {
-  id              Int      @id @default(autoincrement())
-  title           String
-  description     String?
-  startTime       DateTime?
-  endTime         DateTime
-  userName        String
-  userPhone       String
-  trainerId       Int
-  trainer         User          @relation("TrainerSession", fields:[trainerId], references: [id])
-  status          BookingStatus @default(PENDING)
-  atttended       Boolean       @default(false)
-  note            String?
-  brandId         Int
-  brand           Brand         @relation("brandandbooking", fields:[brandId], references: [id])
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  branchId        Int?
-  branch          Branch?       @relation("branchandbooking",fields:[branchId], references:[id])
+  id          Int           @id @default(autoincrement())
+  title       String
+  description String?
+  startTime   DateTime?                                                                                                                                                               
+  endTime     DateTime
+  userName    String
+  userPhone   String
+  trainerId   Int
+  status      BookingStatus @default(PENDING)
+  atttended   Boolean       @default(false)
+  note        String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  brandId     Int
+  branchId    Int?
+  branch      Branch?       @relation("branchandbooking", fields: [branchId], references: [id])
+  brand       Brand         @relation("brandandbooking", fields: [brandId], references: [id])
+  trainer     User          @relation("TrainerSession", fields: [trainerId], references: [id])
 }
 
 model BlacklistToken {
-   id     Int  @id @default(autoincrement())
-   token  String
+  id    Int    @id @default(autoincrement())
+  token String
 }
 
 enum AttendanceStatus {
@@ -219,12 +214,12 @@ enum AttendanceStatus {
 }
 
 enum Role {
-  SUPERADMIN
   MEMBER
   TRAINER
-  SALE 
-  FINANCE
   ADMIN
+  SALE
+  FINANCE
+  SUPERADMIN
 }
 
 enum Status {
@@ -233,11 +228,11 @@ enum Status {
 }
 
 enum BookingStatus {
-   PENDING
-   CONFIRMED
-   CANCELED
-   NO_SHOW
-   COMPLETED
+  PENDING
+  CONFIRMED
+  CANCELED
+  NO_SHOW
+  COMPLETED
 }
 
 enum BrandStatus {
@@ -249,4 +244,9 @@ enum BrandStatus {
 enum Gender {
   MALE
   FEMALE
+}
+
+enum MartialStatus {
+  Single
+  Married
 }
