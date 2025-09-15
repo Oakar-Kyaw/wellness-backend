@@ -46,11 +46,11 @@ model User {
 model MemberProfile {
   id          Int       @id @default(autoincrement())
   userId      Int       @unique
+  memberCode  String?
   dateOfBirth DateTime?
   weight      Float?
   height      Float?
   isDeleted   Boolean   @default(false)
-  memberCode  String?
   user        User      @relation(fields: [userId], references: [id])
 }
 
@@ -90,7 +90,7 @@ model ManagerProfile {
 }
 
 model Brand {
-  id          Int                    @id @default(autoincrement())
+  id          Int       @id @default(autoincrement())
   name        String
   logoUrl     String?
   email       String?
@@ -110,7 +110,7 @@ model Brand {
 }
 
 model Branch {
-  id          Int          @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   name        String
   phone       String
   address     String?   
@@ -154,11 +154,6 @@ model MembershipAssignment {
   trainerId   Int?
   isDeleted   Boolean     @default(false)
   trainerRate Int?
-  brandId     Int?
-  brand       Brand?      @relation("BrandAndMembership", fields: [brandId], references: [id])
-  member      User        @relation("MemberMembershipAssignments", fields: [memberId], references: [id])
-  package     GymPackage? @relation("PackageMembershipAssignments", fields: [packageId], references: [id])
-  trainer     User?       @relation("TrainerMembershipAssignments", fields: [trainerId], references: [id])
 
   @@index([memberId])
   @@index([packageId])
@@ -184,24 +179,22 @@ model Attendance {
 }
 
 model Booking {
-  id          Int           @id @default(autoincrement())
-  title       String
-  description String?
-  startTime   DateTime?
-  endTime     DateTime
-  userName    String
-  userPhone   String
-  trainerId   Int
-  status      BookingStatus @default(PENDING)
-  atttended   Boolean       @default(false)
-  note        String?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  brandId     Int
-  branchId    Int?
-  branch      Branch?       @relation("branchandbooking", fields: [branchId], references: [id])
-  brand       Brand         @relation("brandandbooking", fields: [brandId], references: [id])
-  trainer     User          @relation("TrainerSession", fields: [trainerId], references: [id])
+  id              Int      @id @default(autoincrement())
+  title           String
+  description     String?
+  startTime       DateTime?
+  endTime         DateTime
+  userName        String
+  userPhone       String
+  trainerId       Int
+  trainer         User          @relation("TrainerSession", fields:[trainerId], references: [id])
+  status          BookingStatus @default(PENDING)
+  atttended       Boolean       @default(false)
+  note            String?
+  brandId         Int
+  brand           Brand         @relation("brandandbooking", fields:[brandId], references: [id])
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 }
 
 model BlacklistToken {
