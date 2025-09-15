@@ -97,4 +97,9 @@ export class IBranchResponse {
   @Expose()
   @ApiProperty({ example: '09XXXXXX' })
   phone: string;
+
+  @Expose()
+  @Type(() => IBrandResponse)
+  @ApiProperty({ type: () => IBrandResponse })
+  brand: IBrandResponse;
 }

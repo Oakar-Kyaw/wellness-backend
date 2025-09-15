@@ -6,6 +6,7 @@ import { IAttendanceResponseDto } from '../../attendances/dto/attendance-respons
 import { IGymPackageResponse } from '../../gym-packages/dto/gym-package-response.dto';
 import { IMembershipAssignmentInfoDto } from '../../membership-assigments/dto/membership-assignment-response.dto';
 import { IBrandResponse } from 'src/brand/dto/brand-reponse.dto';
+import { IBranchResponse } from 'src/branch/dto/branch-response.dto';
 
 class MemberProfileResponseDto {
   @ApiProperty({ example: 'XXXXXXX', required: false })
@@ -104,11 +105,25 @@ export class UserResponseDto {
   readonly brandId?: number;
 
   @ApiProperty({
+    description: 'branch id for multi-tent',
+    example: 1,
+  })
+  @Expose()
+  readonly branchId?: number;
+
+  @ApiProperty({
     description: 'brand data for multi-tent',
     example: IBrandResponse,
   })
   @Expose()
   readonly brand?: IBrandResponse;
+
+  @ApiProperty({
+    description: 'branch data for multi-tent',
+    example: IBranchResponse,
+  })
+  @Expose()
+  readonly branch?: IBranchResponse;
 
   @ApiProperty({ example: '1990-01-01T00:00:00.000Z', required: false })
   @Expose()
@@ -199,6 +214,16 @@ export class UserResponseDto {
   @Expose()
   @Type(() => FinanceProfileResponseDto)
   readonly financeProfile?: FinanceProfileResponseDto;
+
+  @ApiProperty({ type: () => [IBrandResponse], required: false })
+  @Expose()
+  @Type(() => IBrandResponse)
+  readonly memberBrandList: IBrandResponse[];
+
+  @ApiProperty({ type: () => [IBranchResponse], required: false })
+  @Expose()
+  @Type(() => IBranchResponse)
+  readonly memberBranchList: IBranchResponse[];
 }
 
 // ===== BASE RESPONSE WRAPPER =====

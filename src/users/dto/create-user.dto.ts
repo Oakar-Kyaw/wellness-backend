@@ -131,6 +131,18 @@ export class CreateUserWithProfileDto {
   )
   readonly brandId?: number;
 
+  @ApiPropertyOptional({
+    description: 'brand id for multi-tent',
+    example: 1,
+  })
+  @Expose()
+  @IsOptional()
+  @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? parseInt(value, 10) : value,
+  )
+  readonly branchId?: number;
+
   // -------- Member-only fields --------
   @ApiProperty({ example: 'XXXXXXX', required: false })
   @Expose()
@@ -282,6 +294,7 @@ export class CreateUserWithProfileDto {
   readonly trainerMemberships?: CreateMembershipAssignmentDto[];
 
   @Expose()
+  @IsOptional()
   @IsArray()
   //@Type(()=> IBrandResponse)
   @Transform(({ value }: { value: unknown }) =>
@@ -293,5 +306,20 @@ export class CreateUserWithProfileDto {
   @IsArray()
   @IsOptional()
   //@Type(()=> IBrandResponse)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? JSON.parse(value) : value,
+  )
   readonly branchList?: CreateBranchDto[];
+
+  @Expose()
+  @IsArray()
+  @IsOptional()
+  //@Type(()=> IBrandResponse)
+  readonly memberBrandList?: string[];
+
+  @Expose()
+  @IsArray()
+  @IsOptional()
+  //@Type(()=> IBrandResponse)
+  readonly memberBranchList?: string[];
 }

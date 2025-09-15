@@ -57,6 +57,10 @@ export class AuthService {
 
       const user: User | null = await this.prisma.user.findFirst({
         where: query,
+        include: {
+          memberBrandList: true,
+          memberBranchList: true,
+        },
       });
 
       console.log('👤 User found:', user ? `Yes (ID: ${user.id})` : 'No');

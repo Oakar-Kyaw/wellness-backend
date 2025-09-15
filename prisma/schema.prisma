@@ -17,14 +17,15 @@ model User {
   updatedAt          DateTime               @updatedAt
   isDeleted          Boolean                @default(false)
   name               String
-  age                Int?
   photoUrl           String?
   brandId            Int?
   gender             Gender                 @default(MALE)
   branchId           Int?
+  age                Int?
   dateOfBirth        DateTime?
   identification     String?
-  martialStatus      MartialStatus?         @default(Single)
+  martialStatus      MartialStatus?         @default(SINGLE)
+  address            String?
   attendance         Attendance[]           @relation("attendance")
   session            Booking[]              @relation("TrainerSession")
   financeProfile     FinanceProfile?
@@ -37,18 +38,20 @@ model User {
   trainerProfile     TrainerProfile?
   branch             Branch?                @relation("branch", fields: [branchId], references: [id])
   brand              Brand?                 @relation("brand", fields: [brandId], references: [id])
+  //this is for member user only
   memberBranchList   Branch[]               @relation("branchlistformember")
   memberBrandList    Brand[]                @relation("brandlistformember")
 }
 
 model MemberProfile {
-  id         Int     @id @default(autoincrement())
-  userId     Int     @unique
-  weight     Float?
-  height     Float?
-  isDeleted  Boolean @default(false)
-  memberCode String?
-  user       User    @relation(fields: [userId], references: [id])
+  id          Int       @id @default(autoincrement())
+  userId      Int       @unique
+  dateOfBirth DateTime?
+  weight      Float?
+  height      Float?
+  isDeleted   Boolean   @default(false)
+  memberCode  String?
+  user        User      @relation(fields: [userId], references: [id])
 }
 
 model TrainerProfile {
@@ -110,8 +113,8 @@ model Branch {
   id          Int          @id @default(autoincrement())
   name        String
   phone       String
-  address     String?
-  status      BrandStatus  @default(ACTIVE)
+  address     String?   
+  status      BrandStatus  @default(ACTIVE)                                                                                                                                                                                                                                                                                                                                                 
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   isDeleted   Boolean      @default(false)
@@ -184,7 +187,7 @@ model Booking {
   id          Int           @id @default(autoincrement())
   title       String
   description String?
-  startTime   DateTime?                                                                                                                                                               
+  startTime   DateTime?
   endTime     DateTime
   userName    String
   userPhone   String
@@ -247,6 +250,6 @@ enum Gender {
 }
 
 enum MartialStatus {
-  Single
-  Married
+  SINGLE
+  MARRIED
 }
