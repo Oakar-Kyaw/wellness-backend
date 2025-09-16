@@ -85,6 +85,14 @@ export class UserResponseDto {
   @Expose()
   readonly name: string;
 
+  @ApiProperty({
+    description: 'Age',
+    type: Number,
+    example: 20,
+  })
+  @Expose()
+  readonly age?: number;
+
   @ApiProperty({ example: 'john@example.com' })
   @Expose()
   readonly email: string;

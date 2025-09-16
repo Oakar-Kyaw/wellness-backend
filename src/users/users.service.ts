@@ -92,6 +92,7 @@ export class UsersService {
         martialStatus:
           createUserDto.martialStatus.toUpperCase() as MartialStatus,
         identification: createUserDto.identification,
+        age: createUserDto?.age ?? null,
         password: hashedPass,
         phone: createUserDto.phone,
         role: createUserDto.role,
@@ -284,7 +285,7 @@ export class UsersService {
   ) {
     try {
       if (!req.user) throw new UnauthorizedException('User not authenticated');
-
+      // console.log("updateuser", updateUserDto)
       const authenticatedUser = req.user as User;
       const loginUser = await this.prisma.user.findUnique({
         where: { id: authenticatedUser.id },
@@ -318,26 +319,12 @@ export class UsersService {
       const updatedData: Prisma.UserUpdateInput = {};
 
       // Delete old profile if exists
-      switch (userExists.role?.toUpperCase()) {
-        case 'TRAINER':
-          if (userExists.trainerProfile)
-            await this.prisma.trainerProfile.delete({ where: { userId: id } });
-          break;
-        case 'MEMBER':
-          if (userExists.memberProfile)
-            await this.prisma.memberProfile.delete({ where: { userId: id } });
-          break;
-        case 'SALE':
-          if (userExists.saleProfile)
-            await this.prisma.saleProfile.delete({ where: { userId: id } });
-          break;
-        case 'FINANCE':
-          if (userExists.financeProfile)
-            await this.prisma.financeProfile.delete({ where: { userId: id } });
-          break;
-        default:
-          break;
-      }
+      await this.prisma.$transaction([
+        this.prisma.trainerProfile.deleteMany({ where: { userId: id } }),
+        this.prisma.memberProfile.deleteMany({ where: { userId: id } }),
+        this.prisma.saleProfile.deleteMany({ where: { userId: id } }),
+        this.prisma.financeProfile.deleteMany({ where: { userId: id } }),
+      ]);
 
       // Scalars
       if (updateUserDto.name) updatedData.name = updateUserDto.name;
@@ -345,6 +332,14 @@ export class UsersService {
       if (updateUserDto.role) updatedData.role = updateUserDto.role;
       if (updateUserDto.phone) updatedData.phone = updateUserDto.phone;
       if (updateUserDto.gender) updatedData.gender = updateUserDto.gender;
+      if (updateUserDto?.dateOfBirth)
+        updatedData.dateOfBirth = updateUserDto.dateOfBirth;
+      if (updateUserDto?.martialStatus)
+        updatedData.martialStatus =
+          updateUserDto.martialStatus.toUpperCase() as MartialStatus;
+      if (updateUserDto?.identification)
+        updatedData.identification = updateUserDto.identification;
+      if (updateUserDto?.age) updatedData.age = updateUserDto?.age ?? null;
       if (updateUserDto.password)
         updatedData.password = await hashedPassword(updateUserDto.password);
       if (updateUserDto.brandId) {

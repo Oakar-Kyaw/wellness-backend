@@ -193,6 +193,19 @@ export class CreateUserWithProfileDto {
   readonly height?: number;
 
   @ApiPropertyOptional({
+    description: 'Age',
+    type: Number,
+    example: 20,
+  })
+  @Expose()
+  @IsOptional()
+  @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : undefined,
+  )
+  readonly age?: number;
+
+  @ApiPropertyOptional({
     example: Gender,
   })
   @Expose()

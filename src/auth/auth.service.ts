@@ -63,7 +63,9 @@ export class AuthService {
         },
       });
 
-      console.log('👤 User found:', user ? `Yes (ID: ${user.id})` : 'No');
+      console.log('👤 User found:', user ? `Yes (ID: ${user.id} )` : 'No');
+
+      console.log('usre', user);
 
       if (!user) {
         throw new UnauthorizedException('Invalid credentials');
