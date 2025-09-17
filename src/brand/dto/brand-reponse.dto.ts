@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { BrandStatus } from '@prisma/client';
 import { IUserInfoDto } from '../../users/dto/user-response.dto'; // adjust import path
+import { IBranchResponse } from 'src/branch/dto/branch-response.dto';
 
 export class BrandResponseWithRelationsDto {
   @ApiProperty({ example: 1 })
@@ -48,6 +49,11 @@ export class BrandResponseWithRelationsDto {
   @Expose()
   @Type(() => IUserInfoDto)
   users?: IUserInfoDto[];
+
+  @ApiProperty({ type: () => [IBranchResponse], nullable: true })
+  @Expose()
+  @Type(() => IBranchResponse)
+  branches: IBranchResponse[];
 }
 //export to other model
 export class IBrandResponse {
@@ -70,6 +76,11 @@ export class IBrandResponse {
   @ApiProperty({ example: 'ACTIVE', enum: BrandStatus })
   @Expose()
   status: BrandStatus;
+
+  @ApiProperty({ type: () => [IBranchResponse], nullable: true })
+  @Expose()
+  @Type(() => IBranchResponse)
+  branches: IBranchResponse[];
 }
 
 export class CreatedBrandResponseDto {

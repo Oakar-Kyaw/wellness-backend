@@ -25,6 +25,7 @@ export class AttendancesService {
       console.log(
         '🚀 Starting attendance creation for user:',
         createDto.userId,
+        createDto,
       );
 
       const userExists = await this.prisma.user.findUnique({
@@ -70,8 +71,10 @@ export class AttendancesService {
           checkIn: createDto.checkIn,
           checkOut: createDto.checkOut,
           status: createDto.status,
+          branchId: createDto.branchId ?? null, // optional
+          brandId: createDto.brandId ?? null,
         },
-        include: { user: true },
+        include: { user: true, brand: true, branch: true },
       });
 
       console.log('✅ Attendance created successfully:', attendance.id);
@@ -111,13 +114,17 @@ export class AttendancesService {
     }
   }
 
-  async findAll() {
+  async findAll(queryData: { brandId?: number; branchId?: number }) {
     try {
-      console.log('🔍 Fetching all attendances...');
-
+      console.log('🔍 Fetching all attendances...', queryData);
+      const { brandId, branchId } = queryData;
+      const query: { isDeleted: boolean; brandId?: number; branchId?: number } =
+        { isDeleted: false };
+      if (brandId) query.brandId = Number(brandId);
+      if (branchId) query.branchId = Number(branchId);
       const attendances = await this.prisma.attendance.findMany({
-        where: { isDeleted: false },
-        include: { user: true },
+        where: query,
+        include: { user: true, brand: true, branch: true },
       });
 
       console.log('✅ Found attendances:', attendances.length);
@@ -148,7 +155,7 @@ export class AttendancesService {
 
       const attendance = await this.prisma.attendance.findUnique({
         where: { id },
-        include: { user: true },
+        include: { user: true, brand: true, branch: true },
       });
 
       console.log('📝 Attendance found:', attendance ? 'Yes' : 'No');
@@ -216,6 +223,8 @@ export class AttendancesService {
               : 'ABSENT',
           checkIn: getUpdateValue(updateDto?.checkIn, exists.checkIn),
           checkOut: getUpdateValue(updateDto?.checkOut, exists.checkOut),
+          branchId: updateDto.branchId ?? null, // optional
+          brandId: updateDto.brandId ?? null,
           updatedAt: currentTime,
         },
         include: { user: true },
