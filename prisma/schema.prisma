@@ -20,11 +20,9 @@ model User {
   photoUrl           String?
   brandId            Int?
   gender             Gender                 @default(MALE)
-  branchId           Int?
-  age                Int?
   dateOfBirth        DateTime?
   identification     String?
-  martialStatus      MartialStatus?         @default(SINGLE)
+  maritalStatus      MaritalStatus?         @default(SINGLE)
   address            String?
   attendance         Attendance[]           @relation("attendance")
   session            Booking[]              @relation("TrainerSession")
@@ -36,6 +34,7 @@ model User {
   trainerMemberships MembershipAssignment[] @relation("TrainerMembershipAssignments")
   saleProfile        SaleProfile?
   trainerProfile     TrainerProfile?
+  branchId           Int?
   branch             Branch?                @relation("branch", fields: [branchId], references: [id])
   brand              Brand?                 @relation("brand", fields: [brandId], references: [id])
   memberBranchList   Branch[]               @relation("branchlistformember")
@@ -60,7 +59,7 @@ model TrainerProfile {
   specialties String[]
   yearsOfExp  Int?
   isDeleted   Boolean  @default(false)
-  achievements String[]
+  achievement String[]
   user        User     @relation(fields: [userId], references: [id])
 }
 
@@ -248,7 +247,7 @@ enum Gender {
   FEMALE
 }
 
-enum MartialStatus {
+enum MaritalStatus {
   SINGLE
   MARRIED
 }

@@ -1,5 +1,5 @@
 import { Exclude, Expose, Type } from 'class-transformer';
-import { Role, Gender, MartialStatus } from '@prisma/client';
+import { Role, Gender, MaritalStatus } from '@prisma/client';
 import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { IAttendanceResponseDto } from '../../attendances/dto/attendance-response.dto';
@@ -85,13 +85,13 @@ export class UserResponseDto {
   @Expose()
   readonly name: string;
 
-  @ApiProperty({
-    description: 'Age',
-    type: Number,
-    example: 20,
-  })
-  @Expose()
-  readonly age?: number;
+  // @ApiProperty({
+  //   description: 'Age',
+  //   type: Number,
+  //   example: 20,
+  // })
+  // @Expose()
+  // readonly age?: number;
 
   @ApiProperty({ example: 'john@example.com' })
   @Expose()
@@ -142,11 +142,11 @@ export class UserResponseDto {
   readonly identification?: string;
 
   @ApiProperty({
-    example: `${MartialStatus.SINGLE} | ${MartialStatus.MARRIED}`,
+    example: `${MaritalStatus.SINGLE} | ${MaritalStatus.MARRIED}`,
     required: false,
   })
   @Expose()
-  readonly martialStatus?: MartialStatus;
+  readonly maritalStatus?: MaritalStatus;
 
   @ApiProperty({ example: 75, required: false })
   @Expose()
