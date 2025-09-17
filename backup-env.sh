@@ -2,7 +2,7 @@
 
 # Load environment variables from .env file
 if [ -f .env ]; then
-    export $(cat .env | grep -v '#' | awk '/=/ {print $1}')
+    export $(grep -v '#' | awk '/=/ {print $1}')
 fi
 
 # Create backups directory

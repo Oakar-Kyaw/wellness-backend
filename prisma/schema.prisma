@@ -60,7 +60,7 @@ model TrainerProfile {
   specialties String[]
   yearsOfExp  Int?
   isDeleted   Boolean  @default(false)
-  achievement String[]
+  achievements String[]
   user        User     @relation(fields: [userId], references: [id])
 }
 
