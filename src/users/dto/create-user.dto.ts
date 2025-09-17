@@ -15,7 +15,7 @@ import {
   IsBoolean,
   ValidateNested,
 } from 'class-validator';
-import { Gender, Role, MartialStatus } from '@prisma/client';
+import { Gender, Role, MaritalStatus } from '@prisma/client';
 import { CreateAttendanceDto } from '../../attendances/dto/create-attendance.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
@@ -61,17 +61,17 @@ export class CreateUserWithProfileDto {
   readonly role: Role;
 
   @ApiProperty({
-    description: 'Martial Status of the user',
-    enum: MartialStatus,
-    example: `${MartialStatus.SINGLE} | ${MartialStatus.MARRIED}`,
+    description: 'Marital Status of the user',
+    enum: MaritalStatus,
+    example: `${MaritalStatus.SINGLE} | ${MaritalStatus.MARRIED}`,
   })
   @Expose()
   @IsOptional()
-  @IsEnum(MartialStatus)
+  @IsEnum(MaritalStatus)
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.toUpperCase() : value,
   )
-  readonly martialStatus: MartialStatus;
+  readonly maritalStatus: MaritalStatus;
 
   @ApiProperty({
     description: 'NRC Number',
@@ -192,18 +192,18 @@ export class CreateUserWithProfileDto {
   )
   readonly height?: number;
 
-  @ApiPropertyOptional({
-    description: 'Age',
-    type: Number,
-    example: 20,
-  })
-  @Expose()
-  @IsOptional()
-  @IsNumber()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? Number(value) : undefined,
-  )
-  readonly age?: number;
+  // @ApiPropertyOptional({
+  //   description: 'Age',
+  //   type: Number,
+  //   example: 20,
+  // })
+  // @Expose()
+  // @IsOptional()
+  // @IsNumber()
+  // @Transform(({ value }: { value: unknown }) =>
+  //   typeof value === 'string' ? Number(value) : undefined,
+  // )
+  // readonly age?: number;
 
   @ApiPropertyOptional({
     example: Gender,

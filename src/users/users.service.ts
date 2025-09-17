@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { Prisma, Role, User, MartialStatus } from '@prisma/client';
+import { Prisma, Role, User, MaritalStatus } from '@prisma/client';
 import { PrismaService } from '../shared/prisma/prisma.service';
 import { CreateUserWithProfileDto } from './dto/create-user.dto';
 import { UpdateUserWithProfileDto } from './dto/update-user.dto';
@@ -89,10 +89,10 @@ export class UsersService {
         email: createUserDto.email,
         gender: createUserDto.gender,
         dateOfBirth: createUserDto.dateOfBirth ?? null,
-        martialStatus:
-          createUserDto.martialStatus.toUpperCase() as MartialStatus,
+        maritalStatus:
+          createUserDto.maritalStatus.toUpperCase() as MaritalStatus,
         identification: createUserDto.identification,
-        age: createUserDto?.age ?? null,
+        // age: createUserDto?.age ?? null,
         password: hashedPass,
         phone: createUserDto.phone,
         role: createUserDto.role,
@@ -334,12 +334,12 @@ export class UsersService {
       if (updateUserDto.gender) updatedData.gender = updateUserDto.gender;
       if (updateUserDto?.dateOfBirth)
         updatedData.dateOfBirth = updateUserDto.dateOfBirth;
-      if (updateUserDto?.martialStatus)
-        updatedData.martialStatus =
-          updateUserDto.martialStatus.toUpperCase() as MartialStatus;
+      if (updateUserDto?.maritalStatus)
+        updatedData.maritalStatus =
+          updateUserDto.maritalStatus.toUpperCase() as MaritalStatus;
       if (updateUserDto?.identification)
         updatedData.identification = updateUserDto.identification;
-      if (updateUserDto?.age) updatedData.age = updateUserDto?.age ?? null;
+      //if (updateUserDto?.age) updatedData.age = updateUserDto?.age ?? null;
       if (updateUserDto.password)
         updatedData.password = await hashedPassword(updateUserDto.password);
       if (updateUserDto.brandId) {
