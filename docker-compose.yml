@@ -26,8 +26,7 @@ services:
       - supacart-gym-api
     restart: always
     volumes:
-    volumes:
-      - /etc/letsencrypt:/etc/letsencrypt:ro
+      -  /etc/letsencrypt:/etc/letsencrypt:ro
       - ./nginx/nginx.conf.template:/etc/nginx/nginx.conf.template
       - ./certbot/conf:/etc/letsencrypt
       - ./certbot/www:/var/www/certbot

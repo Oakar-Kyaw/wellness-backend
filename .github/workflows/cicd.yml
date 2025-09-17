@@ -65,6 +65,12 @@ jobs:
             APP_DIR="/root/supagym-api"
             cd "$APP_DIR"
 
+            echo "🔹 Pull latest code from repository..., https://${{ secrets.TOKEN }}@github.com/Oakar-Kyaw/supagym-api.git"
+            git pull https://${{ secrets.TOKEN }}@github.com/Oakar-Kyaw/supagym-api.git develop || {
+                echo "⚠️ Git pull failed, continuing with existing code..."
+                git status
+            }
+
             export DOCKER_USER=${{ secrets.DOCKER_USERNAME }}
             export TAG=${{ github.sha }}
 
