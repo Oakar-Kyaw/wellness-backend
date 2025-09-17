@@ -20,10 +20,7 @@ import { CreateAttendanceDto } from '../../attendances/dto/create-attendance.dto
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
 import { CreateGymPackageDto } from '../../gym-packages/dto/create-gympackage.dto';
-import { IBrandResponse } from 'src/brand/dto/brand-reponse.dto';
 import { CreateBranchDto } from 'src/branch/dto/create-branch.dto';
-import { CreateBrandDto } from 'src/brand/dto/create-brand.dto';
-
 export class CreateUserWithProfileDto {
   // -------- User Base --------
   @ApiProperty({
@@ -49,6 +46,18 @@ export class CreateUserWithProfileDto {
     typeof value === 'string' ? value.toLowerCase() : value,
   )
   readonly email: string;
+
+  @ApiProperty({
+    description: "User's address",
+    example: 'Noxx',
+  })
+  @Expose()
+  @IsOptional()
+  @IsString()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : null,
+  )
+  readonly address: string;
 
   @ApiProperty({
     description: 'Role of the user',

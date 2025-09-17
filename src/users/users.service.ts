@@ -89,6 +89,7 @@ export class UsersService {
         email: createUserDto.email,
         gender: createUserDto.gender,
         dateOfBirth: createUserDto.dateOfBirth ?? null,
+        address: createUserDto?.address ?? null,
         maritalStatus:
           createUserDto.maritalStatus.toUpperCase() as MaritalStatus,
         identification: createUserDto.identification,
@@ -334,6 +335,7 @@ export class UsersService {
       if (updateUserDto.gender) updatedData.gender = updateUserDto.gender;
       if (updateUserDto?.dateOfBirth)
         updatedData.dateOfBirth = updateUserDto.dateOfBirth;
+      if (updateUserDto?.address) updatedData.address = updateUserDto.address;
       if (updateUserDto?.maritalStatus)
         updatedData.maritalStatus =
           updateUserDto.maritalStatus.toUpperCase() as MaritalStatus;

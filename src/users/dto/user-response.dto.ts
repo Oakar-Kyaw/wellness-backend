@@ -85,6 +85,13 @@ export class UserResponseDto {
   @Expose()
   readonly name: string;
 
+  @ApiProperty({
+    description: "User's address",
+    example: 'Noxx',
+  })
+  @Expose()
+  readonly address: string;
+
   // @ApiProperty({
   //   description: 'Age',
   //   type: Number,
