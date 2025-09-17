@@ -93,7 +93,7 @@ jobs:
             docker run -d --name $TEMP_API -p 5001:5000 --env-file .env $DOCKER_USER/supacart-gym-api:$TAG
 
             # Run Nginx on 8081 and link to temp API
-            docker run -d --name $TEMP_NGINX -p 8081:80 --link $TEMP_API:supacart-gym-api --env-file .env $DOCKER_USER/nginx-proxy:$TAG
+            docker run -d --name $TEMP_NGINX -p 8081:80 --link $TEMP_API:supacart-gym-api --env-file .env -v ./certbot/conf:/etc/letsencrypt:ro -v ./certbot/www:/var/www/certbot:ro $DOCKER_USER/nginx-proxy:$TAG
 
             # Wait for temp API health
             echo "Waiting for temp API to be healthy..."
