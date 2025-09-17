@@ -92,7 +92,9 @@ jobs:
             # Wait for temp API health
             echo "Waiting for temp API to be healthy..."
             docker ps
-            
+
+            docker logs -f $TEMP_NGINX
+
             HEALTHY=false
             for i in $(seq 1 10); do
               if curl -fsS http://localhost:8081 >/dev/null 2>&1; then
