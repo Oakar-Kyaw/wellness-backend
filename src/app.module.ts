@@ -13,6 +13,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './auth/authguard';
 import { BrandModule } from './brand/brand.module';
 import { BranchModule } from './branch/branch.module';
+import { QrSystemModule } from './qr-system/qr-system.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { BranchModule } from './branch/branch.module';
     AuthModule,
     BrandModule,
     BranchModule,
+    QrSystemModule,
   ],
   controllers: [AppController],
   providers: [
