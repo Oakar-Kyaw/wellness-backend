@@ -21,7 +21,7 @@ interface PrismaError extends Error {
 export class AttendancesService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly qrservice: QrSystemService,
+    private readonly qrService: QrSystemService,
   ) {}
 
   async create(createDto: CreateAttendanceDto) {
@@ -32,34 +32,37 @@ export class AttendancesService {
       createDto,
     );
 
-    const userExists = await this.prisma.user.findUnique({
+    const existingUsers = await this.prisma.user.findUnique({
       where: {
         id: createDto.userId,
       },
     });
 
-    console.log('👤 User exists check:', userExists ? 'Found' : 'Not found');
+    console.log('👤 User exists check:', existingUsers ? 'Found' : 'Not found');
 
-    if (!userExists) {
+    if (!existingUsers) {
       throw new NotFoundException(`User with ID ${createDto.userId} not found`);
     }
 
-    const brandExists = await this.prisma.brand.findUnique({
+    const existingBrands = await this.prisma.brand.findUnique({
       where: {
         id: createDto.brandId,
       },
     });
 
-    console.log('👤 Brand exists check:', brandExists ? 'Found' : 'Not found');
+    console.log(
+      '👤 Brand exists check:',
+      existingBrands ? 'Found' : 'Not found',
+    );
 
-    if (!brandExists) {
+    if (!existingBrands) {
       throw new NotFoundException(
         `Brand with ID ${createDto.brandId} not found`,
       );
     }
 
     if (createDto.branchId) {
-      const branchExists = await this.prisma.branch.findUnique({
+      const existingBranches = await this.prisma.branch.findUnique({
         where: {
           id: createDto.branchId,
         },
@@ -67,10 +70,10 @@ export class AttendancesService {
 
       console.log(
         '👤 Branch exists check:',
-        branchExists ? 'Found' : 'Not found',
+        existingBranches ? 'Found' : 'Not found',
       );
 
-      if (!branchExists) {
+      if (!existingBranches) {
         throw new NotFoundException(
           `Branch with ID ${createDto.branchId} not found`,
         );
@@ -78,8 +81,8 @@ export class AttendancesService {
     }
 
     //double check if the user's membership expire or not
-    await this.qrservice.check({
-      id: createDto.userId,
+    await this.qrService.check({
+      userId: createDto.userId,
       brandId: createDto.brandId,
     });
 

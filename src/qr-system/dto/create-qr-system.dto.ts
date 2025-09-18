@@ -9,7 +9,7 @@ export class CreateQrSystemDto {
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? Number(value) : value,
   )
-  readonly id: number;
+  readonly userId: number;
 
   @ApiProperty({ example: 1 })
   @Expose()
