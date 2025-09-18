@@ -32,19 +32,19 @@ export class AttendancesService {
       createDto,
     );
 
-    const existingUsers = await this.prisma.user.findUnique({
+    const existingUser = await this.prisma.user.findUnique({
       where: {
         id: createDto.userId,
       },
     });
 
-    console.log('👤 User exists check:', existingUsers ? 'Found' : 'Not found');
+    console.log('👤 User exists check:', existingUser ? 'Found' : 'Not found');
 
-    if (!existingUsers) {
+    if (!existingUser) {
       throw new NotFoundException(`User with ID ${createDto.userId} not found`);
     }
 
-    const existingBrands = await this.prisma.brand.findUnique({
+    const existingBrand = await this.prisma.brand.findUnique({
       where: {
         id: createDto.brandId,
       },
@@ -52,17 +52,17 @@ export class AttendancesService {
 
     console.log(
       '👤 Brand exists check:',
-      existingBrands ? 'Found' : 'Not found',
+      existingBrand ? 'Found' : 'Not found',
     );
 
-    if (!existingBrands) {
+    if (!existingBrand) {
       throw new NotFoundException(
         `Brand with ID ${createDto.brandId} not found`,
       );
     }
 
     if (createDto.branchId) {
-      const existingBranches = await this.prisma.branch.findUnique({
+      const existingBranch = await this.prisma.branch.findUnique({
         where: {
           id: createDto.branchId,
         },
@@ -70,10 +70,10 @@ export class AttendancesService {
 
       console.log(
         '👤 Branch exists check:',
-        existingBranches ? 'Found' : 'Not found',
+        existingBranch ? 'Found' : 'Not found',
       );
 
-      if (!existingBranches) {
+      if (!existingBranch) {
         throw new NotFoundException(
           `Branch with ID ${createDto.branchId} not found`,
         );
