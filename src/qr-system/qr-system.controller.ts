@@ -6,7 +6,7 @@ import { CreateQrSystemDto } from './dto/create-qr-system.dto';
 export class QrSystemController {
   constructor(private readonly qrSystemService: QrSystemService) {}
 
-  @Post()
+  @Post('check-in')
   checkQr(@Body() createQrSystemDto: CreateQrSystemDto) {
     return this.qrSystemService.check(createQrSystemDto);
   }
