@@ -7,5 +7,6 @@ import { PrismaModule } from 'src/shared/prisma/prisma.module';
   imports: [PrismaModule],
   controllers: [QrSystemController],
   providers: [QrSystemService],
+  exports: [QrSystemService],
 })
 export class QrSystemModule {}

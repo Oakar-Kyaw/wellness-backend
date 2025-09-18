@@ -9,6 +9,7 @@ import { CreateAttendanceDto } from './dto/create-attendance.dto';
 import { UpdateAttendanceDto } from './dto/update-attendance.dto';
 import moment from 'moment-timezone';
 import { getUpdateValue } from '../shared/utils/checkNull';
+import { QrSystemService } from 'src/qr-system/qr-system.service';
 
 // Type for Prisma errors
 interface PrismaError extends Error {
@@ -18,100 +19,140 @@ interface PrismaError extends Error {
 
 @Injectable()
 export class AttendancesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly qrservice: QrSystemService,
+  ) {}
 
   async create(createDto: CreateAttendanceDto) {
-    try {
-      console.log(
-        '🚀 Starting attendance creation for user:',
-        createDto.userId,
-        createDto,
-      );
+    // try {
+    console.log(
+      '🚀 Starting attendance creation for user:',
+      createDto.userId,
+      createDto,
+    );
 
-      const userExists = await this.prisma.user.findUnique({
-        where: {
-          id: createDto.userId,
-        },
-      });
+    const userExists = await this.prisma.user.findUnique({
+      where: {
+        id: createDto.userId,
+      },
+    });
 
-      console.log('👤 User exists check:', userExists ? 'Found' : 'Not found');
+    console.log('👤 User exists check:', userExists ? 'Found' : 'Not found');
 
-      if (!userExists) {
-        throw new NotFoundException(
-          `User with ID ${createDto.userId} not found`,
-        );
-      }
+    if (!userExists) {
+      throw new NotFoundException(`User with ID ${createDto.userId} not found`);
+    }
 
-      // Check for duplicate attendance for same user and date
-      console.log('🔍 Checking for existing attendance...');
-      const existing = await this.prisma.attendance.findFirst({
-        where: {
-          userId: createDto.userId,
-          date: createDto.date,
-          isDeleted: false,
-        },
-      });
+    const brandExists = await this.prisma.brand.findUnique({
+      where: {
+        id: createDto.brandId,
+      },
+    });
 
-      console.log(
-        '📅 Existing attendance check:',
-        existing ? 'Found duplicate' : 'No duplicate',
-      );
+    console.log('👤 Brand exists check:', brandExists ? 'Found' : 'Not found');
 
-      if (existing) {
-        throw new ConflictException(
-          'Attendance already recorded for this date',
-        );
-      }
-
-      console.log('💾 Creating new attendance record...');
-      const attendance = await this.prisma.attendance.create({
-        data: {
-          userId: createDto.userId,
-          date: createDto.date,
-          checkIn: createDto.checkIn,
-          checkOut: createDto.checkOut,
-          status: createDto.status,
-          branchId: createDto.branchId ?? null, // optional
-          brandId: createDto.brandId ?? null,
-        },
-        include: { user: true, brand: true, branch: true },
-      });
-
-      console.log('✅ Attendance created successfully:', attendance.id);
-
-      return {
-        success: true,
-        message: 'CREATED_ATTENDANCE',
-        data: {
-          ...attendance,
-          date: attendance.date.toISOString(),
-          createdAt: attendance.createdAt.toISOString(),
-          updatedAt: attendance.updatedAt.toISOString(),
-        },
-      };
-    } catch (error) {
-      const prismaError = error as PrismaError;
-      console.error('❌ Error in create attendance:', {
-        message: prismaError.message,
-        stack: prismaError.stack,
-        code: prismaError.code,
-        meta: prismaError.meta,
-        createDto: createDto,
-      });
-
-      // Re-throw known exceptions
-      if (
-        error instanceof NotFoundException ||
-        error instanceof ConflictException
-      ) {
-        throw error;
-      }
-
-      // Handle unknown errors
-      throw new InternalServerErrorException(
-        'Failed to create attendance record',
+    if (!brandExists) {
+      throw new NotFoundException(
+        `Brand with ID ${createDto.brandId} not found`,
       );
     }
+
+    if (createDto.branchId) {
+      const branchExists = await this.prisma.branch.findUnique({
+        where: {
+          id: createDto.branchId,
+        },
+      });
+
+      console.log(
+        '👤 Branch exists check:',
+        branchExists ? 'Found' : 'Not found',
+      );
+
+      if (!branchExists) {
+        throw new NotFoundException(
+          `Branch with ID ${createDto.branchId} not found`,
+        );
+      }
+    }
+
+    //double check if the user's membership expire or not
+    await this.qrservice.check({
+      id: createDto.userId,
+      brandId: createDto.brandId,
+    });
+
+    // Check for duplicate attendance for same user and date
+    console.log('🔍 Checking for existing attendance...');
+    const existing = await this.prisma.attendance.findFirst({
+      where: {
+        userId: createDto.userId,
+        brandId: createDto.brandId,
+        date: createDto.date,
+        isDeleted: false,
+        ...(createDto.branchId && { branchId: createDto.branchId }),
+      },
+    });
+
+    console.log(
+      '📅 Existing attendance check:',
+      existing ? 'Found duplicate' : 'No duplicate',
+    );
+
+    if (existing) {
+      throw new ConflictException('Attendance already recorded for this date');
+    }
+
+    console.log('💾 Creating new attendance record...');
+    const attendance = await this.prisma.attendance.create({
+      data: {
+        userId: createDto.userId,
+        date: createDto.date,
+        checkIn: createDto.checkIn,
+        checkOut: createDto.checkOut,
+        status: createDto.status,
+        branchId: createDto.branchId ?? null, // optional
+        brandId: createDto.brandId ?? null,
+      },
+      include: { user: true, brand: true, branch: true },
+    });
+
+    console.log('✅ Attendance created successfully:', attendance.id);
+
+    return {
+      success: true,
+      message: 'CREATED_ATTENDANCE',
+      data: {
+        ...attendance,
+        date: attendance.date.toISOString(),
+        createdAt: attendance.createdAt.toISOString(),
+        updatedAt: attendance.updatedAt.toISOString(),
+      },
+    };
+    // } catch (error) {
+    //   const prismaError = error as PrismaError;
+    //   console.error('❌ Error in create attendance:', {
+    //     message: prismaError.message,
+    //     stack: prismaError.stack,
+    //     code: prismaError.code,
+    //     meta: prismaError.meta,
+    //     createDto: createDto,
+    //   });
+
+    //   // Re-throw known exceptions
+    //   if (
+    //     error instanceof NotFoundException ||
+    //     error instanceof ConflictException
+    //   ) {
+    //     throw error;
+    //   }
+
+    //   // Handle unknown errors
+    //   throw new InternalServerErrorException(
+    //     'Failed to create attendance record',
+    //   );
+    // }
   }
 
   async findAll(queryData: { brandId?: number; branchId?: number }) {
