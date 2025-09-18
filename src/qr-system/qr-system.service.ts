@@ -11,19 +11,19 @@ export class QrSystemService {
   constructor(private readonly prisma: PrismaService) {}
   async check(createQrSystemDto: CreateQrSystemDto) {
     console.log(createQrSystemDto);
-    const { id, brandId } = createQrSystemDto;
-    const existUser = await this.prisma.user.findUnique({
-      where: { id: id, isDeleted: false },
+    const { userId, brandId } = createQrSystemDto;
+    const existingUser = await this.prisma.user.findUnique({
+      where: { id: userId, isDeleted: false },
     });
-    if (!existUser)
-      throw new NotFoundException(`User with this ${id} doesn't exist.`);
-    const existBrand = await this.prisma.brand.findUnique({
+    if (!existingUser)
+      throw new NotFoundException(`User with this ${userId} doesn't exist.`);
+    const existingBrand = await this.prisma.brand.findUnique({
       where: { id: brandId, isDeleted: false },
     });
-    if (!existBrand)
-      throw new NotFoundException(`Brand with this ${id} doesn't exist.`);
+    if (!existingBrand)
+      throw new NotFoundException(`Brand with this ${userId} doesn't exist.`);
     const memberships = await this.prisma.membershipAssignment.findFirst({
-      where: { memberId: id, brandId: brandId, isDeleted: false },
+      where: { memberId: userId, brandId: brandId, isDeleted: false },
       orderBy: { id: 'desc' },
     });
     if (!memberships)
