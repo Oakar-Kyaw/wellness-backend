@@ -1,27 +1,23 @@
 import { Controller, Post, Body } from '@nestjs/common';
 import { PushNotificationService } from './push-notification.service';
 import {
+  FilterNotificationDto,
   MultipleDeviceNotificationDto,
+  SaveNotificationTokenDto,
   TopicNotificationDto,
 } from './dto/create-push-notification.dto';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 
-@Controller('push-notification')
+@Controller('api/v1/push-notification')
 export class PushNotificationController {
   constructor(
     private readonly pushNotificationService: PushNotificationService,
   ) {}
   @ApiOperation({ summary: 'Send a push notification to a single device' })
   @ApiResponse({ status: 200, description: 'Notification sent successfully' })
-  async sendNotification(
-    @Body() body: { token: string; title: string; body: string; icon: string },
-  ) {
-    return this.pushNotificationService.sendNotification({
-      token: body.token,
-      title: body.title,
-      body: body.body,
-      icon: body.icon,
-    });
+  @Post()
+  async sendNotification(@Body() body: FilterNotificationDto) {
+    return this.pushNotificationService.sendNotification(body);
   }
 
   @Post('send-multiple-notifications')
@@ -49,5 +45,15 @@ export class PushNotificationController {
       body: body.body,
       icon: body.icon,
     });
+  }
+
+  @Post('token/create')
+  @ApiOperation({ summary: 'Save a push notification token.' })
+  @ApiResponse({
+    status: 200,
+    description: 'Topic notification sent successfully',
+  })
+  async saveNotificationToken(@Body() body: SaveNotificationTokenDto) {
+    return this.pushNotificationService.saveNotificationToken(body);
   }
 }

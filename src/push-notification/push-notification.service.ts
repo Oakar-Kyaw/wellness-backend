@@ -1,13 +1,28 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import {
+  FilterNotificationDto,
   MultipleDeviceNotificationDto,
-  NotificationDto,
+  SaveNotificationTokenDto,
   TopicNotificationDto,
 } from './dto/create-push-notification.dto';
 import admin from 'firebase-admin';
+import { PrismaService } from 'src/shared/prisma/prisma.service';
 @Injectable()
 export class PushNotificationService {
-  async sendNotification({ token, title, body, icon }: NotificationDto) {
+  constructor(private readonly prisma: PrismaService) {}
+  async sendNotification(data: FilterNotificationDto) {
+    const { userId, brandId, branchId, role, title, body, icon } = data;
+    const notificationData = await this.prisma.notificationToken.findFirst({
+      where: {
+        userId,
+        ...(branchId && { branchId }),
+        ...(brandId && { brandId }),
+        ...(role && { role }),
+      },
+    });
+    if (!notificationData)
+      throw new NotFoundException(`User Id ${userId} doesn't subscribe noti`);
+    const token = notificationData.token;
     const response = await admin.messaging().send({
       token,
       webpush: {
@@ -72,5 +87,35 @@ export class PushNotificationService {
       console.log('Error sending message:', error);
       return { success: false, message: 'Failed to send topic notification' };
     }
+  }
+  async saveNotificationToken(data: SaveNotificationTokenDto) {
+    const { userId, brandId, branchId } = data;
+    if (branchId) {
+      const existingBranch = await this.prisma.branch.findUnique({
+        where: { id: branchId, isDeleted: false },
+      });
+      if (!existingBranch)
+        throw new NotFoundException(`Branch Id ${brandId} not found`);
+    }
+    if (brandId) {
+      const existingBrand = await this.prisma.brand.findUnique({
+        where: { id: brandId, isDeleted: false },
+      });
+      if (!existingBrand)
+        throw new NotFoundException(`Brand Id ${brandId} not found`);
+    }
+    if (userId) {
+      const existingUser = await this.prisma.user.findUnique({
+        where: { id: userId, isDeleted: false },
+      });
+      if (!existingUser)
+        throw new NotFoundException(`User Id ${userId} not found`);
+    }
+    const token = await this.prisma.notificationToken.create({ data });
+    return {
+      success: true,
+      message: 'Notification token saved successfully',
+      data: token,
+    };
   }
 }
