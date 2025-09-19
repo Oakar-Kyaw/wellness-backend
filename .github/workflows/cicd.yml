@@ -74,31 +74,18 @@ jobs:
             export DOCKER_USER=${{ secrets.DOCKER_USERNAME }}
             export TAG=${{ github.sha }}
 
-            # Check if SSL certificates exist
-            CERT_PATH="./certbot/conf/live/supagymbackend.duckdns.org"
-            if [ ! -f "$CERT_PATH/fullchain.pem" ] || [ ! -f "$CERT_PATH/privkey.pem" ]; then
-                echo "⚠️ SSL certificates not found at $CERT_PATH"
-                echo "📋 Available certificate directories:"
-                ls -la ./certbot/conf/live/ 2>/dev/null || echo "No certificate directories found"
-                
-                # Option: Generate self-signed certificates for testing
-                echo "🔧 Creating temporary self-signed certificates..."
-                mkdir -p "$CERT_PATH"
-                openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-                    -keyout "$CERT_PATH/privkey.pem" \
-                    -out "$CERT_PATH/fullchain.pem" \
-                    -subj "/C=US/ST=State/L=City/O=Organization/CN=supagymbackend.duckdns.org"
-            fi
+            ls -la
 
             # Temporary container names
             TEMP_API="supacart-gym-api-temp"
-            TEMP_NGINX="nginx-temp"
+            #TEMP_NGINX="nginx-temp"
 
             # Pull latest images
             docker compose pull
 
             # Clean up existing temp containers
-            for c in $TEMP_API $TEMP_NGINX; do
+            #for c in $TEMP_API $TEMP_NGINX; do
+            for c in $TEMP_API; do
               if [ "$(docker ps -aq -f name=^$c$)" ]; then
                 echo "Removing existing container $c..."
                 docker rm -f $c
@@ -127,25 +114,25 @@ jobs:
             if [ "$API_READY" != true ]; then
               echo "🚨 API container failed to start properly"
               docker logs $TEMP_API
-              docker rm -f $TEMP_API
+              #docker rm -f $TEMP_API
               exit 1
             fi
 
             # Run Nginx on 8081 and link to temp API
-            echo "🚀 Starting temporary Nginx container..."
-            docker run -d --name $TEMP_NGINX -p 8081:80 \
-              --link $TEMP_API:supacart-gym-api \
-              --env-file .env \
-              -v ./certbot/conf:/etc/letsencrypt:ro \
-              -v ./certbot/www:/var/www/certbot:ro \
-              $DOCKER_USER/nginx-proxy:$TAG
+            # echo "🚀 Starting temporary Nginx container..."
+            # docker run -d --name $TEMP_NGINX -p 8081:80 \
+            #   --link $TEMP_API:supacart-gym-api \
+            #   --env-file .env \
+            #   -v ./certbot/conf:/etc/letsencrypt:ro \
+            #   -v ./certbot/www:/var/www/certbot:ro \
+            #   $DOCKER_USER/nginx-proxy:$TAG
 
-            # Wait for Nginx startup
-            sleep 3
+            # # Wait for Nginx startup
+            # sleep 3
 
-            # Check Nginx logs for startup issues
-            echo "📋 Checking Nginx startup..."
-            docker logs $TEMP_NGINX
+            # # Check Nginx logs for startup issues
+            # echo "📋 Checking Nginx startup..."
+            # docker logs $TEMP_NGINX
 
             # Health check with better error handling
             echo "🏥 Running health check..."
@@ -159,12 +146,12 @@ jobs:
               echo "❌ Health check failed (try $i/10). Retrying in 3s..."
               
               # Show container status on failed attempts
-              if [ $i -eq 5 ]; then
-                echo "📋 Container status after 5 attempts:"
-                docker ps | grep temp
-                echo "📋 Nginx logs:"
-                docker logs --tail 10 $TEMP_NGINX
-              fi
+              # if [ $i -eq 5 ]; then
+              #   echo "📋 Container status after 5 attempts:"
+              #   docker ps | grep temp
+              #   echo "📋 Nginx logs:"
+              #   docker logs --tail 10 $TEMP_NGINX
+              # fi
               
               sleep 3
             done
@@ -174,10 +161,10 @@ jobs:
               echo "📋 Final container logs:"
               echo "=== API Logs ==="
               docker logs --tail 20 $TEMP_API
-              echo "=== Nginx Logs ==="
-              docker logs --tail 20 $TEMP_NGINX
+              # echo "=== Nginx Logs ==="
+              # docker logs --tail 20 $TEMP_NGINX
               
-              docker rm -f $TEMP_API $TEMP_NGINX
+              # docker rm -f $TEMP_API $TEMP_NGINX
               exit 1
             fi
 
@@ -193,7 +180,8 @@ jobs:
             sleep 5
 
             # Remove temporary containers
-            docker rm -f $TEMP_API $TEMP_NGINX
+            #docker rm -f $TEMP_API $TEMP_NGINX
+            docker rm -f $TEMP_API
 
             echo "✅ Deployment complete. Old containers replaced safely."
             
