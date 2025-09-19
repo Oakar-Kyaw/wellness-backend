@@ -2,7 +2,6 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { PushNotificationService } from './push-notification.service';
 import {
   FilterNotificationDto,
-  MultipleDeviceNotificationDto,
   SaveNotificationTokenDto,
   TopicNotificationDto,
 } from './dto/create-push-notification.dto';
@@ -23,13 +22,8 @@ export class PushNotificationController {
   @Post('send-multiple-notifications')
   @ApiOperation({ summary: 'Send push notifications to multiple devices' })
   @ApiResponse({ status: 200, description: 'Notifications sent successfully' })
-  async sendMultipleNotifications(@Body() body: MultipleDeviceNotificationDto) {
-    return this.pushNotificationService.sendNotificationToMultipleTokens({
-      tokens: body.tokens,
-      title: body.title,
-      body: body.body,
-      icon: body.icon,
-    });
+  async sendMultipleNotifications(@Body() body: FilterNotificationDto) {
+    return this.pushNotificationService.sendNotificationToMultipleTokens(body);
   }
 
   @Post('send-topic-notification')

@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   FilterNotificationDto,
-  MultipleDeviceNotificationDto,
   SaveNotificationTokenDto,
   TopicNotificationDto,
 } from './dto/create-push-notification.dto';
@@ -19,10 +18,14 @@ export class PushNotificationService {
         ...(brandId && { brandId }),
         ...(role && { role }),
       },
+      orderBy: {
+        id: 'desc',
+      },
     });
     if (!notificationData)
       throw new NotFoundException(`User Id ${userId} doesn't subscribe noti`);
-    const token = notificationData.token;
+    console.log('notification data: ', notificationData);
+    const token = notificationData.token.trim();
     const response = await admin.messaging().send({
       token,
       webpush: {
@@ -31,17 +34,31 @@ export class PushNotificationService {
           body,
           icon,
         },
+        headers: {
+          TTL: '86400', // 24 hours TTL
+        },
+      },
+      data: {
+        type: 'membership_expired',
+        userId: String(userId),
+        brandId: brandId ? String(brandId) : '',
+        branchId: branchId ? String(branchId) : '',
       },
     });
     return response;
   }
 
-  async sendNotificationToMultipleTokens({
-    tokens,
-    title,
-    body,
-    icon,
-  }: MultipleDeviceNotificationDto) {
+  async sendNotificationToMultipleTokens(data: FilterNotificationDto) {
+    const { brandId, branchId, title, body, icon } = data;
+    const messageToken = await this.prisma.notificationToken.findMany({
+      where: {
+        ...(brandId && { brandId }),
+        ...(branchId && { branchId }),
+      },
+    });
+    if (messageToken.length === 0)
+      throw new NotFoundException(`Tokens don't exist.`);
+    const tokens: string[] = messageToken.map((data) => data.token);
     const message = {
       notification: {
         title,
