@@ -1,35 +1,39 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
-  Request,
   UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../shared/prisma/prisma.service';
 import { CreateGymPackageDto } from './dto/create-gympackage.dto';
 import { UpdateGympackageDto } from './dto/update-gympackage.dto';
-import { getUpdateValue } from '../shared/utils/checkNull';
 import moment from 'moment-timezone';
+
+export interface AuthenticatedRequest extends Request {
+  user?: { id: number };
+}
 
 @Injectable()
 export class GympackagesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(req: Request,createDto: CreateGymPackageDto) {
+  async create(req: AuthenticatedRequest, createDto: CreateGymPackageDto) {
     //console.log("req", req["user"])
     const loginuser = await this.prisma.user.findUnique({
-      where: { id: req["user"]["id"] }
-    })
-   // console.log("login user", loginuser?.role === "MEMBER")
-    if(loginuser?.role === "MEMBER") throw new UnauthorizedException("You can't create package")
+      where: { id: req.user?.id },
+    });
+    // console.log("login user", loginuser?.role === "MEMBER")
+    if (loginuser?.role === 'MEMBER')
+      throw new UnauthorizedException("You can't create package");
     //check if user who created this package exist or not
-    if (createDto.createdById) {
+    if (createDto?.createdById) {
       const userExists = await this.prisma.user.findUnique({
         where: { id: createDto.createdById },
       });
       if (!userExists)
-        throw new NotFoundException(`Creator with ID ${createDto.createdById} not found`);
+        throw new NotFoundException(
+          `Creator with ID ${createDto.createdById} not found`,
+        );
     }
     //check for title
     const existing = await this.prisma.gymPackage.findFirst({
@@ -43,25 +47,24 @@ export class GympackagesService {
       throw new ConflictException('Gym package with this title already exists');
     }
 
-    const data: any = {
-      title: createDto.title,
-      description: createDto.description,
-      price: createDto.price,
-      durationDays: createDto.durationDays,
-      createdById: createDto.createdById
-    };
-   
     const gymPackage = await this.prisma.gymPackage.create({
-      data,
+      data: {
+        title: createDto.title,
+        description: createDto.description ?? null,
+        price: createDto.price,
+        durationDays: createDto.durationDays,
+        brandId: createDto.brandId ?? null,
+      },
       include: {
         assignments: {
           where: { isDeleted: false },
           include: {
             member: true,
-            trainer: true
-          }
+            trainer: true,
+          },
         },
-        createdBy: true
+        createdBy: true,
+        brand: true,
       },
     });
 
@@ -72,21 +75,27 @@ export class GympackagesService {
     };
   }
 
-  async findAll() {
+  async findAll(queryData: { brandId?: number }) {
+    const { brandId } = queryData;
+    const query: { isDeleted: boolean; brandId?: number } = {
+      isDeleted: false,
+    };
+    if (brandId) query.brandId = Number(brandId);
     const packages = await this.prisma.gymPackage.findMany({
-      where: { isDeleted: false },
-      orderBy: { id: "asc" },
+      where: query,
+      orderBy: { id: 'asc' },
       include: {
         assignments: {
           where: { isDeleted: false },
           include: {
             member: true,
-            trainer: true
-          }
+            trainer: true,
+          },
         },
         createdBy: {
-          where: {isDeleted: false},
+          where: { isDeleted: false },
         },
+        brand: true,
       },
     });
 
@@ -104,10 +113,11 @@ export class GympackagesService {
         assignments: {
           include: {
             trainer: true,
-            member: true
-          }
+            member: true,
+          },
         },
         createdBy: true,
+        brand: true,
       },
     });
 
@@ -122,42 +132,46 @@ export class GympackagesService {
     };
   }
 
-  async update(id: number, updateDto: UpdateGympackageDto, req: Request) {
-     //console.log("req", req["user"])
+  async update(
+    id: number,
+    updateDto: UpdateGympackageDto,
+    req: AuthenticatedRequest,
+  ) {
+    //console.log("req", req["user"])
     const loginuser = await this.prisma.user.findUnique({
-      where: { id: req["user"]["id"] }
-    })
-   // console.log("login user", loginuser?.role === "MEMBER")
-    if(loginuser?.role === "MEMBER") throw new UnauthorizedException("You can't edit package")
+      where: { id: req.user?.id },
+    });
+    // console.log("login user", loginuser?.role === "MEMBER")
+    if (loginuser?.role === 'MEMBER')
+      throw new UnauthorizedException("You can't edit package");
     const existing = await this.prisma.gymPackage.findUnique({ where: { id } });
 
     if (!existing || existing.isDeleted) {
       throw new NotFoundException(`Gym package with ID ${id} not found`);
     }
-
-    const data: any = {
-      title: updateDto.title,
-      description: updateDto.description,
-      price: updateDto.price,
-      durationDays: updateDto.durationDays,
-      createdById: getUpdateValue(updateDto?.createdById, existing?.createdById),
-      updatedAt: moment().tz("Asia/Yangon").format('YYYY-MM-DDTHH:mm:ss.SSSZ')
-    };
-
-    
-
     const updated = await this.prisma.gymPackage.update({
       where: { id },
-      data,
+      data: {
+        title: updateDto?.title,
+        description: updateDto?.description,
+        price: updateDto?.price,
+        durationDays: updateDto?.durationDays,
+        createdById: updateDto?.createdById,
+        updatedAt: moment()
+          .tz('Asia/Yangon')
+          .format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
+        brandId: updateDto?.brandId,
+      },
       include: {
         assignments: {
           where: { isDeleted: false },
           include: {
-             member: true,
-             trainer: true
-          }
+            member: true,
+            trainer: true,
+          },
         },
-        createdBy: true
+        createdBy: true,
+        brand: true,
       },
     });
 
@@ -168,24 +182,25 @@ export class GympackagesService {
     };
   }
 
-  async remove( id: number, req: Request) {
-     //console.log("req", req["user"])
+  async remove(id: number, req: AuthenticatedRequest) {
+    //console.log("req", req["user"])
     const loginuser = await this.prisma.user.findUnique({
-      where: { id: req["user"]["id"] }
-    })
-   // console.log("login user", loginuser?.role === "MEMBER")
-    if(loginuser?.role === "MEMBER") throw new UnauthorizedException("You can't delete package")
+      where: { id: req.user?.id },
+    });
+    // console.log("login user", loginuser?.role === "MEMBER")
+    if (loginuser?.role === 'MEMBER')
+      throw new UnauthorizedException("You can't delete package");
     const existing = await this.prisma.gymPackage.findUnique({ where: { id } });
 
-    if (!existing || existing.isDeleted) {
+    if (!existing || existing?.isDeleted) {
       throw new NotFoundException(`Gym package with ID ${id} not found`);
     }
 
     //soft delete in membership
     await this.prisma.membershipAssignment.updateMany({
-      where: { packageId: id},
-      data: { isDeleted: true }
-    })
+      where: { packageId: id },
+      data: { isDeleted: true },
+    });
 
     const deleted = await this.prisma.gymPackage.update({
       where: { id },

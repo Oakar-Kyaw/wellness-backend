@@ -20,6 +20,7 @@ export class BrandService {
       data: createBrandDto,
       include: {
         users: true,
+        branches: true,
       },
     });
     return {
@@ -33,6 +34,7 @@ export class BrandService {
     const brands = await this.prisma.brand.findMany({
       include: {
         users: true,
+        branches: true,
       },
     });
     return {
@@ -49,6 +51,7 @@ export class BrandService {
       },
       include: {
         users: true,
+        branches: true,
       },
     });
     if (!brand)
@@ -71,7 +74,7 @@ export class BrandService {
     const updateBrand = await this.prisma.brand.update({
       where: { id: id },
       data: updateBrandDto,
-      include: { users: true },
+      include: { users: true, branches: true },
     });
     return {
       success: true,

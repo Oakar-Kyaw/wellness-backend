@@ -12,6 +12,8 @@ import envConfig from '../config/envConfig';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './auth/authguard';
 import { BrandModule } from './brand/brand.module';
+import { BranchModule } from './branch/branch.module';
+import { QrSystemModule } from './qr-system/qr-system.module';
 import { PushNotificationModule } from './push-notification/push-notification.module';
 
 @Module({
@@ -27,6 +29,8 @@ import { PushNotificationModule } from './push-notification/push-notification.mo
     MembershipassigmentsModule,
     AuthModule,
     BrandModule,
+    BranchModule,
+    QrSystemModule,
     PushNotificationModule,
   ],
   controllers: [AppController],

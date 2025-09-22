@@ -77,8 +77,10 @@ export class UsersController {
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  async findAll(@Query() role: { role: string }) {
-    return this.usersService.findAll(role);
+  async findAll(
+    @Query() query: { role: string; brand: number; branch: number },
+  ) {
+    return this.usersService.findAll(query);
   }
 
   @Serialize(UserByIdResponseDto)
@@ -159,5 +161,29 @@ export class UsersController {
   })
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.usersService.remove(id);
+  }
+
+  @Serialize(UpdatedUserResponseDto)
+  @Patch(':id/member-brand')
+  @ApiResponse({
+    status: 200,
+    description: 'UPDATED_BRAND_AND_BRANCH_FOR_MEMBER',
+    type: UpdatedUserResponseDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Not_Data',
+    type: ExistedDataResponseDto,
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Internal Server Error',
+    type: ServerErrorResponseDto,
+  })
+  updateBrandAndBranch(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() data: { brand: string[]; branch: string[] },
+  ) {
+    return this.usersService.updateBrandAndBranchForMember(id, data);
   }
 }

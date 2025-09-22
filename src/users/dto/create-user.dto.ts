@@ -15,12 +15,12 @@ import {
   IsBoolean,
   ValidateNested,
 } from 'class-validator';
-import { Gender, Role } from '@prisma/client';
+import { Gender, Role, MaritalStatus } from '@prisma/client';
 import { CreateAttendanceDto } from '../../attendances/dto/create-attendance.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
 import { CreateGymPackageDto } from '../../gym-packages/dto/create-gympackage.dto';
-
+import { CreateBranchDto } from 'src/branch/dto/create-branch.dto';
 export class CreateUserWithProfileDto {
   // -------- User Base --------
   @ApiProperty({
@@ -48,6 +48,18 @@ export class CreateUserWithProfileDto {
   readonly email: string;
 
   @ApiProperty({
+    description: "User's address",
+    example: 'Noxx',
+  })
+  @Expose()
+  @IsOptional()
+  @IsString()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : null,
+  )
+  readonly address: string;
+
+  @ApiProperty({
     description: 'Role of the user',
     enum: Role,
     example: `${Role.MEMBER} | ${Role.TRAINER} | ${Role.ADMIN}`,
@@ -56,6 +68,31 @@ export class CreateUserWithProfileDto {
   @IsNotEmpty()
   @IsEnum(Role)
   readonly role: Role;
+
+  @ApiProperty({
+    description: 'Marital Status of the user',
+    enum: MaritalStatus,
+    example: `${MaritalStatus.SINGLE} | ${MaritalStatus.MARRIED}`,
+  })
+  @Expose()
+  @IsOptional()
+  @IsEnum(MaritalStatus)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.toUpperCase() : value,
+  )
+  readonly maritalStatus: MaritalStatus;
+
+  @ApiProperty({
+    description: 'NRC Number',
+    example: '3/pkn(n)xxxx',
+  })
+  @Expose()
+  @IsOptional()
+  @IsString()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  readonly identification: string;
 
   @ApiProperty({
     description: 'User password',
@@ -103,6 +140,18 @@ export class CreateUserWithProfileDto {
   )
   readonly brandId?: number;
 
+  @ApiPropertyOptional({
+    description: 'brand id for multi-tent',
+    example: 1,
+  })
+  @Expose()
+  @IsOptional()
+  @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? parseInt(value, 10) : value,
+  )
+  readonly branchId?: number;
+
   // -------- Member-only fields --------
   @ApiProperty({ example: 'XXXXXXX', required: false })
   @Expose()
@@ -117,10 +166,12 @@ export class CreateUserWithProfileDto {
     example: '1990-01-01T00:00:00.000Z',
   })
   @Expose()
-  @ValidateIf((o: CreateUserWithProfileDto) => o.role === Role.MEMBER)
   @IsOptional()
   @IsDateString()
-  readonly dateOfBirth?: string;
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? new Date(value).toISOString() : null,
+  )
+  readonly dateOfBirth?: Date;
 
   @ApiPropertyOptional({
     description: 'Weight in kg (for members only)',
@@ -149,6 +200,19 @@ export class CreateUserWithProfileDto {
     typeof value === 'string' ? Number(value) : undefined,
   )
   readonly height?: number;
+
+  // @ApiPropertyOptional({
+  //   description: 'Age',
+  //   type: Number,
+  //   example: 20,
+  // })
+  // @Expose()
+  // @IsOptional()
+  // @IsNumber()
+  // @Transform(({ value }: { value: unknown }) =>
+  //   typeof value === 'string' ? Number(value) : undefined,
+  // )
+  // readonly age?: number;
 
   @ApiPropertyOptional({
     example: Gender,
@@ -250,4 +314,34 @@ export class CreateUserWithProfileDto {
   @ValidateNested({ each: true })
   @Type(() => CreateMembershipAssignmentDto)
   readonly trainerMemberships?: CreateMembershipAssignmentDto[];
+
+  @Expose()
+  @IsOptional()
+  @IsArray()
+  //@Type(()=> IBrandResponse)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? JSON.parse(value) : value,
+  )
+  readonly brandList?: number[];
+
+  @Expose()
+  @IsArray()
+  @IsOptional()
+  //@Type(()=> IBrandResponse)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? JSON.parse(value) : value,
+  )
+  readonly branchList?: CreateBranchDto[];
+
+  @Expose()
+  @IsArray()
+  @IsOptional()
+  //@Type(()=> IBrandResponse)
+  readonly memberBrandList?: string[];
+
+  @Expose()
+  @IsArray()
+  @IsOptional()
+  //@Type(()=> IBrandResponse)
+  readonly memberBranchList?: string[];
 }

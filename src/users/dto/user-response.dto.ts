@@ -1,11 +1,12 @@
 import { Exclude, Expose, Type } from 'class-transformer';
-import { Role, Gender } from '@prisma/client';
+import { Role, Gender, MaritalStatus } from '@prisma/client';
 import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { IAttendanceResponseDto } from '../../attendances/dto/attendance-response.dto';
 import { IGymPackageResponse } from '../../gym-packages/dto/gym-package-response.dto';
 import { IMembershipAssignmentInfoDto } from '../../membership-assigments/dto/membership-assignment-response.dto';
 import { IBrandResponse } from 'src/brand/dto/brand-reponse.dto';
+import { IBranchResponse } from 'src/branch/dto/branch-response.dto';
 
 class MemberProfileResponseDto {
   @ApiProperty({ example: 'XXXXXXX', required: false })
@@ -84,6 +85,21 @@ export class UserResponseDto {
   @Expose()
   readonly name: string;
 
+  @ApiProperty({
+    description: "User's address",
+    example: 'Noxx',
+  })
+  @Expose()
+  readonly address: string;
+
+  // @ApiProperty({
+  //   description: 'Age',
+  //   type: Number,
+  //   example: 20,
+  // })
+  // @Expose()
+  // readonly age?: number;
+
   @ApiProperty({ example: 'john@example.com' })
   @Expose()
   readonly email: string;
@@ -104,15 +120,40 @@ export class UserResponseDto {
   readonly brandId?: number;
 
   @ApiProperty({
+    description: 'branch id for multi-tent',
+    example: 1,
+  })
+  @Expose()
+  readonly branchId?: number;
+
+  @ApiProperty({
     description: 'brand data for multi-tent',
     example: IBrandResponse,
   })
   @Expose()
   readonly brand?: IBrandResponse;
 
+  @ApiProperty({
+    description: 'branch data for multi-tent',
+    example: IBranchResponse,
+  })
+  @Expose()
+  readonly branch?: IBranchResponse;
+
   @ApiProperty({ example: '1990-01-01T00:00:00.000Z', required: false })
   @Expose()
   readonly dateOfBirth?: string;
+
+  @ApiProperty({ example: '3/PKN(N)XXXX', required: false })
+  @Expose()
+  readonly identification?: string;
+
+  @ApiProperty({
+    example: `${MaritalStatus.SINGLE} | ${MaritalStatus.MARRIED}`,
+    required: false,
+  })
+  @Expose()
+  readonly maritalStatus?: MaritalStatus;
 
   @ApiProperty({ example: 75, required: false })
   @Expose()
@@ -188,6 +229,16 @@ export class UserResponseDto {
   @Expose()
   @Type(() => FinanceProfileResponseDto)
   readonly financeProfile?: FinanceProfileResponseDto;
+
+  @ApiProperty({ type: () => [IBrandResponse], required: false })
+  @Expose()
+  @Type(() => IBrandResponse)
+  readonly memberBrandList: IBrandResponse[];
+
+  @ApiProperty({ type: () => [IBranchResponse], required: false })
+  @Expose()
+  @Type(() => IBranchResponse)
+  readonly memberBranchList: IBranchResponse[];
 }
 
 // ===== BASE RESPONSE WRAPPER =====

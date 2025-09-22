@@ -1,4 +1,4 @@
-import { Transform, Expose, Type } from "class-transformer";
+import { Transform, Expose } from 'class-transformer';
 import {
   IsInt,
   IsNotEmpty,
@@ -7,24 +7,29 @@ import {
   IsEnum,
   IsBoolean,
   Min,
-} from "class-validator";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+} from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export enum Status {
-  ACTIVE = "ACTIVE",
-  EXPIRED = "EXPIRED",
+  ACTIVE = 'ACTIVE',
+  EXPIRED = 'EXPIRED',
 }
 
 export class CreateMembershipAssignmentDto {
   @Expose()
   @IsNotEmpty()
   @IsInt()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
   @ApiProperty({ example: 11 })
   readonly memberId: number;
 
   @Expose()
-  @IsNotEmpty()
   @IsInt()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
   @ApiProperty({ example: 2 })
   readonly packageId: number;
 
@@ -32,14 +37,22 @@ export class CreateMembershipAssignmentDto {
   @IsNotEmpty()
   @IsDateString()
   @Transform(({ value }) => (value ? new Date(value).toISOString() : null))
-  @ApiProperty({ example: "2025-09-01T00:00:00.000Z", type: String, format: "date-time" })
+  @ApiProperty({
+    example: '2025-09-01T00:00:00.000Z',
+    type: String,
+    format: 'date-time',
+  })
   readonly startDate: string;
 
   @Expose()
   @IsNotEmpty()
   @IsDateString()
   @Transform(({ value }) => (value ? new Date(value).toISOString() : null))
-  @ApiProperty({ example: "2025-12-01T00:00:00.000Z", type: String, format: "date-time" })
+  @ApiProperty({
+    example: '2025-12-01T00:00:00.000Z',
+    type: String,
+    format: 'date-time',
+  })
   readonly endDate: string;
 
   @Expose()
@@ -51,6 +64,9 @@ export class CreateMembershipAssignmentDto {
   @Expose()
   @IsOptional()
   @IsInt()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
   @ApiPropertyOptional({ example: 11 })
   readonly trainerId?: number;
 
@@ -64,6 +80,18 @@ export class CreateMembershipAssignmentDto {
   @IsOptional()
   @IsInt()
   @Min(0)
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
   @ApiPropertyOptional({ example: 10000, minimum: 0 })
   readonly trainerRate?: number;
+
+  @Expose()
+  @IsOptional()
+  @IsInt()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? Number(value) : value,
+  )
+  @ApiPropertyOptional({ example: '2', type: Number })
+  readonly brandId?: number;
 }

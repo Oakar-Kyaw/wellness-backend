@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Request,
+  Query,
+} from '@nestjs/common';
 import { GympackagesService } from './gym-packages.service';
 import { CreateGymPackageDto } from './dto/create-gympackage.dto';
 import { UpdateGympackageDto } from './dto/update-gympackage.dto';
@@ -11,7 +21,12 @@ import {
 } from './dto/gym-package-response.dto';
 import { ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Serialize } from '../shared/interceptor/response.interceptor';
-import { ExistedDataResponseDto, NotFoundResponseDto, ServerErrorResponseDto, UnauthorizeResponseDto } from '../shared/interceptor/error-response.dto';
+import {
+  ExistedDataResponseDto,
+  NotFoundResponseDto,
+  ServerErrorResponseDto,
+  UnauthorizeResponseDto,
+} from '../shared/interceptor/error-response.dto';
 
 @ApiTags('gym-packages')
 @Controller('/api/v1/gym-packages')
@@ -28,20 +43,20 @@ export class GympackagesController {
   })
   @ApiResponse({
     status: 401,
-    description: "You cannot create package",
+    description: 'You cannot create package',
     type: UnauthorizeResponseDto,
   })
   @ApiResponse({
     status: 403,
-    description: "Existed_Data",
-    type: ExistedDataResponseDto
+    description: 'Existed_Data',
+    type: ExistedDataResponseDto,
   })
   @ApiResponse({
     status: 500,
-    description: "Internal Server Error",
+    description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  create(@Request() req ,@Body() createGympackageDto: CreateGymPackageDto) {
+  create(@Request() req, @Body() createGympackageDto: CreateGymPackageDto) {
     return this.gympackagesService.create(req, createGympackageDto);
   }
 
@@ -54,11 +69,11 @@ export class GympackagesController {
   })
   @ApiResponse({
     status: 500,
-    description: "Internal Server Error",
+    description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  findAll() {
-    return this.gympackagesService.findAll();
+  findAll(@Query() queryData: { brandId?: number; branchId?: number }) {
+    return this.gympackagesService.findAll(queryData);
   }
 
   @Get(':id')
@@ -70,17 +85,17 @@ export class GympackagesController {
   })
   @ApiResponse({
     status: 404,
-    description: "No_Data",
-    type: NotFoundResponseDto
+    description: 'No_Data',
+    type: NotFoundResponseDto,
   })
   @ApiResponse({
     status: 401,
-    description: "You cannot create package",
+    description: 'You cannot create package',
     type: UnauthorizeResponseDto,
   })
   @ApiResponse({
     status: 500,
-    description: "Internal Server Error",
+    description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
   findOne(@Param('id') id: string) {
@@ -95,22 +110,26 @@ export class GympackagesController {
     description: 'UPDATE_GYM_PACKAGE_BY_ID',
     type: UpdateGymPackageByIDResponseDto,
   })
- @ApiResponse({
+  @ApiResponse({
     status: 404,
-    description: "No_Data",
-    type: NotFoundResponseDto
+    description: 'No_Data',
+    type: NotFoundResponseDto,
   })
   @ApiResponse({
     status: 401,
-    description: "You cannot update package",
+    description: 'You cannot update package',
     type: UnauthorizeResponseDto,
   })
   @ApiResponse({
     status: 500,
-    description: "Internal Server Error",
+    description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  update(@Param('id') id: string, @Body() updateGympackageDto: UpdateGympackageDto, @Request() req) {
+  update(
+    @Param('id') id: string,
+    @Body() updateGympackageDto: UpdateGympackageDto,
+    @Request() req,
+  ) {
     return this.gympackagesService.update(+id, updateGympackageDto, req);
   }
 
@@ -123,17 +142,17 @@ export class GympackagesController {
   })
   @ApiResponse({
     status: 404,
-    description: "No_Data",
-    type: NotFoundResponseDto
+    description: 'No_Data',
+    type: NotFoundResponseDto,
   })
   @ApiResponse({
     status: 401,
-    description: "You cannot delete package",
+    description: 'You cannot delete package',
     type: UnauthorizeResponseDto,
   })
   @ApiResponse({
     status: 500,
-    description: "Internal Server Error",
+    description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
   remove(@Param('id') id: string, @Request() req) {

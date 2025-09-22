@@ -2,6 +2,8 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { AttendanceStatus } from './create-attendance.dto';
 import { IUserInfoDto } from '../../users/dto/user-response.dto';
+import { IBrandResponse } from 'src/brand/dto/brand-reponse.dto';
+import { IBranchResponse } from 'src/branch/dto/branch-response.dto';
 
 // Individual Attendance info DTO
 export class IAttendanceInfoDto {
@@ -47,6 +49,24 @@ export class IAttendanceInfoDto {
   @Expose()
   @Type(() => IUserInfoDto)
   user: IUserInfoDto;
+
+  @ApiProperty({ example: 10 })
+  @Expose()
+  brandId: number;
+
+  @ApiProperty({ example: 10 })
+  @Expose()
+  branchId: number;
+
+  @ApiProperty({ type: () => IBrandResponse })
+  @Expose()
+  @Type(() => IBrandResponse)
+  brand: IBrandResponse;
+
+  @ApiProperty({ type: () => IBranchResponse })
+  @Expose()
+  @Type(() => IBranchResponse)
+  branch: IBranchResponse;
 }
 
 //expose for other model
