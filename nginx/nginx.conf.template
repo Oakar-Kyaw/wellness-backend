@@ -27,9 +27,9 @@ http {
         server_name supagym-api.supacart.company;
 
         # SSL certificates
-        ssl_certificate /etc/letsencrypt/live/supagym-api.supacart.company/fullchain.pem;
+        ssl_certificate     /etc/letsencrypt/live/supagym-api.supacart.company/fullchain.pem;
         ssl_certificate_key /etc/letsencrypt/live/supagym-api.supacart.company/privkey.pem;
-
+        
         # SSL settings
         ssl_protocols TLSv1.2 TLSv1.3;
         ssl_ciphers HIGH:!aNULL:!MD5;
