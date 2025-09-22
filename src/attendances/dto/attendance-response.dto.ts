@@ -25,7 +25,9 @@ export class IAttendanceInfoDto {
   @Expose()
   checkOut: string;
 
-  @ApiProperty({ example: `${AttendanceStatus.ABSENT} | ${AttendanceStatus.EXCUSED} | ${AttendanceStatus.LATE} | ${AttendanceStatus.PRESENT}` })
+  @ApiProperty({
+    example: `${AttendanceStatus.ABSENT} | ${AttendanceStatus.EXCUSED} | ${AttendanceStatus.LATE} | ${AttendanceStatus.PRESENT}`,
+  })
   @Expose()
   status: string;
 
@@ -49,7 +51,7 @@ export class IAttendanceInfoDto {
 
 //expose for other model
 export class IAttendanceResponseDto {
-   @ApiProperty({ example: 2 })
+  @ApiProperty({ example: 2 })
   @Expose()
   id: number;
 
@@ -69,7 +71,9 @@ export class IAttendanceResponseDto {
   @Expose()
   checkOut: string;
 
-  @ApiProperty({ example: `${AttendanceStatus.ABSENT} | ${AttendanceStatus.EXCUSED} | ${AttendanceStatus.LATE} | ${AttendanceStatus.PRESENT}` })
+  @ApiProperty({
+    example: `${AttendanceStatus.ABSENT} | ${AttendanceStatus.EXCUSED} | ${AttendanceStatus.LATE} | ${AttendanceStatus.PRESENT}`,
+  })
   @Expose()
   status: string;
 
@@ -93,7 +97,9 @@ class BaseAttendanceResponseDto<T> {
 }
 
 // Responses
-export class AttendanceListResponseDto extends BaseAttendanceResponseDto<IAttendanceInfoDto[]> {
+export class AttendanceListResponseDto extends BaseAttendanceResponseDto<
+  IAttendanceInfoDto[]
+> {
   @ApiProperty({ example: 'LIST_OF_ATTENDANCES' })
   message: string = 'LIST_OF_ATTENDANCES';
 

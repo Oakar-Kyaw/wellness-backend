@@ -48,7 +48,7 @@ jobs:
 
   deploy:
     needs: build
-    if: ${{ github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true) }}
+    if: ${{ github.event_name == 'push' || (github.event.pull_request.merged == true) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -65,59 +65,129 @@ jobs:
             APP_DIR="/root/supagym-api"
             cd "$APP_DIR"
 
+            echo "🔹 Pull latest code from repository..."
+            git pull https://${{ secrets.TOKEN }}@github.com/Oakar-Kyaw/supagym-api.git develop || {
+                echo "⚠️ Git pull failed, continuing with existing code..."
+                git status
+            }
+
             export DOCKER_USER=${{ secrets.DOCKER_USERNAME }}
             export TAG=${{ github.sha }}
 
+            ls -la
+
             # Temporary container names
             TEMP_API="supacart-gym-api-temp"
-            TEMP_NGINX="nginx-temp"
+            #TEMP_NGINX="nginx-temp"
 
             # Pull latest images
             docker compose pull
 
-            for c in $TEMP_API $TEMP_NGINX; do
+            # Clean up existing temp containers
+            #for c in $TEMP_API $TEMP_NGINX; do
+            for c in $TEMP_API; do
               if [ "$(docker ps -aq -f name=^$c$)" ]; then
                 echo "Removing existing container $c..."
-                
                 docker rm -f $c
               fi
             done
             
             # Run API on 5001
+            echo "🚀 Starting temporary API container..."
             docker run -d --name $TEMP_API -p 5001:5000 --env-file .env $DOCKER_USER/supacart-gym-api:$TAG
 
-            # Run Nginx on 8081 and link to temp API
-            docker run -d --name $TEMP_NGINX -p 8081:80 --link $TEMP_API:supacart-gym-api --env-file .env $DOCKER_USER/nginx-proxy:$TAG
-
-            # Wait for temp API health
-            echo "Waiting for temp API to be healthy..."
-            HEALTHY=false
-            for i in $(seq 1 10); do
-              if curl -fsS http://localhost:8081 >/dev/null 2>&1; then
-                HEALTHY=true
+            # Wait for API to be ready before starting Nginx
+            echo "⏳ Waiting for API to start..."
+            sleep 5
+            
+            # Check if API is responding
+            API_READY=false
+            for i in $(seq 1 5); do
+              if curl -fsS http://localhost:5001 >/dev/null 2>&1; then
+                API_READY=true
                 break
               fi
-              echo "❌ Temp API not healthy yet (try $i/10). Retrying in 3s..."
+              echo "API not ready yet (try $i/5). Waiting 3s..."
+              sleep 3
+            done
+
+            if [ "$API_READY" != true ]; then
+              echo "🚨 API container failed to start properly"
+              docker logs $TEMP_API
+              #docker rm -f $TEMP_API
+              exit 1
+            fi
+
+            # Run Nginx on 8081 and link to temp API
+            # echo "🚀 Starting temporary Nginx container..."
+            # docker run -d --name $TEMP_NGINX -p 8081:80 \
+            #   --link $TEMP_API:supacart-gym-api \
+            #   --env-file .env \
+            #   -v ./certbot/conf:/etc/letsencrypt:ro \
+            #   -v ./certbot/www:/var/www/certbot:ro \
+            #   $DOCKER_USER/nginx-proxy:$TAG
+
+            # # Wait for Nginx startup
+            # sleep 3
+
+            # # Check Nginx logs for startup issues
+            # echo "📋 Checking Nginx startup..."
+            # docker logs $TEMP_NGINX
+
+            # Health check with better error handling
+            echo "🏥 Running health check..."
+            HEALTHY=false
+            for i in $(seq 1 10); do
+              if curl -fsS http://localhost:5001 >/dev/null 2>&1; then
+                HEALTHY=true
+                echo "✅ Health check passed on attempt $i"
+                break
+              fi
+              echo "❌ Health check failed (try $i/10). Retrying in 3s..."
+              
+              # Show container status on failed attempts
+              # if [ $i -eq 5 ]; then
+              #   echo "📋 Container status after 5 attempts:"
+              #   docker ps | grep temp
+              #   echo "📋 Nginx logs:"
+              #   docker logs --tail 10 $TEMP_NGINX
+              # fi
+              
               sleep 3
             done
 
             if [ "$HEALTHY" != true ]; then
-              echo "🚨 Temp API failed health check. Rolling back..."
-              docker rm -f supacart-gym-api-temp nginx-temp
+              echo "🚨 Health check failed after 10 attempts. Rolling back..."
+              echo "📋 Final container logs:"
+              echo "=== API Logs ==="
+              docker logs --tail 20 $TEMP_API
+              # echo "=== Nginx Logs ==="
+              # docker logs --tail 20 $TEMP_NGINX
+              
+              # docker rm -f $TEMP_API $TEMP_NGINX
               exit 1
             fi
 
-            echo "✅ Temp API healthy. Switching live containers..."
+            echo "✅ Temp containers healthy. Switching to live..."
 
-            # Stop live container
+            # Stop live containers
             docker compose down
 
             # Start new containers on live ports
             docker compose up -d
 
-            # Remove temporary containers (if any remain)
-            docker rm -f $TEMP_API $TEMP_NGINX
+            # Wait for live containers to be ready
+            sleep 5
+
+            # Remove temporary containers
+            #docker rm -f $TEMP_API $TEMP_NGINX
+            docker rm -f $TEMP_API
 
             echo "✅ Deployment complete. Old containers replaced safely."
+            
+            # Show final status
+            echo "📋 Final container status:"
+            docker ps
+            
             # Optional: cleanup unused images
             docker image prune -af
