@@ -12,8 +12,10 @@ import { AuthGuard } from './authguard';
     JwtModule.register({
       global: true,
       secret: envConfig().JWTSecret,
-      //for production
-      signOptions: { expiresIn: '86400s' },
+      //for testing
+      signOptions: { expiresIn: '600s' },
+      // //for production
+      // signOptions: { expiresIn: '86400s' },
     }),
   ],
   providers: [AuthService, AuthGuard],
