@@ -287,6 +287,15 @@ model BlacklistToken {
   token String
 }
 
+model NotificationToken {
+  id         Int    @id @default(autoincrement())
+  token      String
+  role       Role   @default(MEMBER)
+  userId     Int
+  brandId    Int?
+  branchId   Int?
+}
+
 enum AttendanceStatus {
   PRESENT
   ABSENT
@@ -331,3 +340,4 @@ enum MaritalStatus {
   SINGLE
   MARRIED
 }
+

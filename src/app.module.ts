@@ -14,6 +14,7 @@ import { AuthGuard } from './auth/authguard';
 import { BrandModule } from './brand/brand.module';
 import { BranchModule } from './branch/branch.module';
 import { QrSystemModule } from './qr-system/qr-system.module';
+import { PushNotificationModule } from './push-notification/push-notification.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { QrSystemModule } from './qr-system/qr-system.module';
     BrandModule,
     BranchModule,
     QrSystemModule,
+    PushNotificationModule,
   ],
   controllers: [AppController],
   providers: [
