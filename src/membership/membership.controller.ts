@@ -9,16 +9,16 @@ import {
   Request,
   Query,
 } from '@nestjs/common';
-import { MembershipassigmentsService } from './membership-assigments.service';
-import { UpdateMembershipassigmentDto } from './dto/update-membershipassigment.dto';
-import { CreateMembershipAssignmentDto } from './dto/create-membershipassigment.dto';
+import { MembershipService } from './membership.service';
+import { UpdateMembershipassigmentDto } from './dto/update-membership.dto';
+import { CreateMembershipDto } from './dto/create-membership.dto';
 import {
-  CreateMembershipAssignmentResponseDto,
-  UpdateMembershipAssignmentResponseDto,
-  DeleteMembershipAssignmentResponseDto,
-  MembershipAssignmentListResponseDto,
-  GetMembershipAssignmentByIDResponseDto,
-} from './dto/membership-assignment-response.dto'; // adjust path if needed
+  CreateMembershipResponseDto,
+  UpdateMembershipResponseDto,
+  DeleteMembershipResponseDto,
+  MembershipListResponseDto,
+  GetMembershipByIDResponseDto,
+} from './dto/membership-response.dto'; // adjust path if needed
 import { ApiResponse, ApiTags, ApiBody, ApiParam } from '@nestjs/swagger';
 import {
   ExistedDataResponseDto,
@@ -27,19 +27,17 @@ import {
 } from '../shared/interceptor/error-response.dto';
 import { Serialize } from '../shared/interceptor/response.interceptor';
 
-@ApiTags('Membership Assignments')
-@Controller('api/v1/membership-assigments')
+@ApiTags('Membership')
+@Controller('api/v1/memberships')
 export class MembershipassigmentsController {
-  constructor(
-    private readonly membershipassigmentsService: MembershipassigmentsService,
-  ) {}
+  constructor(private readonly membershipService: MembershipService) {}
 
   @Post()
-  @ApiBody({ type: CreateMembershipAssignmentDto })
+  @ApiBody({ type: CreateMembershipDto })
   @ApiResponse({
     status: 201,
-    description: 'CREATED_MEMBERSHIP_ASSIGNMENT',
-    type: CreateMembershipAssignmentResponseDto,
+    description: 'CREATED_MEMBERSHIP',
+    type: CreateMembershipResponseDto,
   })
   @ApiResponse({
     status: 403,
@@ -51,27 +49,25 @@ export class MembershipassigmentsController {
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  @Serialize(CreateMembershipAssignmentResponseDto)
-  create(@Body() createMembershipassigmentDto: CreateMembershipAssignmentDto) {
-    return this.membershipassigmentsService.create(
-      createMembershipassigmentDto,
-    );
+  @Serialize(CreateMembershipResponseDto)
+  create(@Body() createMembershipDto: CreateMembershipDto) {
+    return this.membershipService.create(createMembershipDto);
   }
 
   @Get()
   @ApiResponse({
     status: 200,
-    description: 'LIST_OF_MEMBERSHIP_ASSIGNMENTS',
-    type: MembershipAssignmentListResponseDto,
+    description: 'LIST_OF_MEMBERSHIP',
+    type: MembershipListResponseDto,
   })
   @ApiResponse({
     status: 500,
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  @Serialize(MembershipAssignmentListResponseDto)
+  @Serialize(MembershipListResponseDto)
   findAll(@Query() queryData: { brandId?: number; branchId?: number }) {
-    return this.membershipassigmentsService.findAll(queryData);
+    return this.membershipService.findAll(queryData);
   }
 
   @Get(':id')
@@ -79,16 +75,16 @@ export class MembershipassigmentsController {
   @ApiResponse({
     status: 200,
     description: 'MEMBERSHIP_ASSIGNMENT_BY_ID',
-    type: GetMembershipAssignmentByIDResponseDto,
+    type: GetMembershipByIDResponseDto,
   })
   @ApiResponse({
     status: 500,
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  @Serialize(GetMembershipAssignmentByIDResponseDto)
+  @Serialize(GetMembershipByIDResponseDto)
   findOne(@Param('id') id: string) {
-    return this.membershipassigmentsService.findOne(+id);
+    return this.membershipService.findOne(+id);
   }
 
   @Patch(':id')
@@ -96,8 +92,8 @@ export class MembershipassigmentsController {
   @ApiBody({ type: UpdateMembershipassigmentDto })
   @ApiResponse({
     status: 200,
-    description: 'UPDATED_MEMBERSHIP_ASSIGNMENT',
-    type: UpdateMembershipAssignmentResponseDto,
+    description: 'UPDATED_MEMBERSHIP',
+    type: UpdateMembershipResponseDto,
   })
   @ApiResponse({
     status: 401,
@@ -109,13 +105,13 @@ export class MembershipassigmentsController {
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  @Serialize(UpdateMembershipAssignmentResponseDto)
+  @Serialize(UpdateMembershipResponseDto)
   update(
     @Param('id') id: string,
     @Body() updateMembershipassigmentDto: UpdateMembershipassigmentDto,
     @Request() req,
   ) {
-    return this.membershipassigmentsService.update(
+    return this.membershipService.update(
       +id,
       updateMembershipassigmentDto,
       req,
@@ -126,16 +122,16 @@ export class MembershipassigmentsController {
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({
     status: 200,
-    description: 'DELETED_MEMBERSHIP_ASSIGNMENT',
-    type: DeleteMembershipAssignmentResponseDto,
+    description: 'DELETED_MEMBERSHIP',
+    type: DeleteMembershipResponseDto,
   })
   @ApiResponse({
     status: 500,
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  @Serialize(DeleteMembershipAssignmentResponseDto)
+  @Serialize(DeleteMembershipResponseDto)
   remove(@Param('id') id: string) {
-    return this.membershipassigmentsService.remove(+id);
+    return this.membershipService.remove(+id);
   }
 }

@@ -39,50 +39,26 @@ export class UsersService {
 
       // ---   Brand Validation ---
       if (createUserDto?.brandId) {
-        const count = await this.prisma.brand.findUnique({
+        const brand = await this.prisma.brand.findUnique({
           where: { id: Number(createUserDto.brandId), isDeleted: false },
         });
-        if (!count)
+        if (!brand)
           throw new NotFoundException(
             `Brand ${createUserDto.brandId} do not exist`,
           );
       }
-      // --- Branch Validation ---
-      const brandIdsToCheck =
-        createUserDto.brandList?.map((id) => Number(id)) ?? [];
 
-      if (brandIdsToCheck.length > 0) {
-        const count = await this.prisma.brand.count({
-          where: { id: { in: brandIdsToCheck }, isDeleted: false },
-        });
-
-        if (count !== brandIdsToCheck.length)
-          throw new NotFoundException('Some brand(s) do not exist');
-      }
-
-      //-- Branch Validation--
       // ---   Branch Validation ---
       if (createUserDto?.branchId) {
-        const count = await this.prisma.branch.findUnique({
+        const branch = await this.prisma.branch.findUnique({
           where: { id: Number(createUserDto.branchId), isDeleted: false },
         });
-        if (!count)
+        if (!branch)
           throw new NotFoundException(
             `Branch ${createUserDto.branchId} do not exist`,
           );
       }
-      // --- Branch Validation ---
-      const branchIdsToCheck =
-        createUserDto.branchList?.map((id) => Number(id)) ?? [];
 
-      if (branchIdsToCheck.length > 0) {
-        const count = await this.prisma.branch.count({
-          where: { id: { in: branchIdsToCheck }, isDeleted: false },
-        });
-
-        if (count !== branchIdsToCheck.length)
-          throw new NotFoundException('Some branch(s) do not exist');
-      }
       // Prepare user data
       const userData: Prisma.UserCreateInput = {
         name: createUserDto.name,
@@ -93,22 +69,34 @@ export class UsersService {
         maritalStatus:
           createUserDto.maritalStatus.toUpperCase() as MaritalStatus,
         identification: createUserDto.identification,
-        // age: createUserDto?.age ?? null,
         password: hashedPass,
         phone: createUserDto.phone,
         role: createUserDto.role,
-        brand: createUserDto.brandId
-          ? { connect: { id: createUserDto.brandId } }
-          : undefined,
-        branch: createUserDto.branchId
-          ? { connect: { id: createUserDto.branchId } }
-          : undefined,
+        occupation: createUserDto.occupation,
+        referral_source: createUserDto.referral_source,
+        fitness_goal: createUserDto.fitness_goal,
       };
 
       // Upload file if exists
       if (file) {
         const uploaded = await upload(file);
         userData.photoUrl = uploaded.url;
+      }
+
+      // Connect to brand if provided
+      if (createUserDto.brandId) {
+        userData.brands = {
+          create: {
+            brandId: Number(createUserDto.brandId),
+          },
+        };
+      }
+
+      // Connect to branch if provided
+      if (createUserDto.branchId) {
+        userData.branches = {
+          create: { branchId: Number(createUserDto.branchId) },
+        };
       }
 
       // Handle profiles by role
@@ -125,22 +113,6 @@ export class UsersService {
           };
           break;
         case 'MEMBER':
-          delete userData.brand;
-          delete userData.branch;
-          userData.memberBrandList = createUserDto.brandList?.length
-            ? {
-                connect: createUserDto.brandList.map((brandId) => ({
-                  id: Number(brandId),
-                })),
-              }
-            : undefined;
-          userData.memberBranchList = createUserDto.branchList?.length
-            ? {
-                connect: createUserDto.branchList.map((branchId) => ({
-                  id: Number(branchId),
-                })),
-              }
-            : undefined;
           userData.memberProfile = {
             create: {
               memberCode: createUserDto.memberCode ?? null,
@@ -173,10 +145,15 @@ export class UsersService {
         include: {
           trainerProfile: true,
           memberProfile: true,
-          brand: true,
-          branch: true,
-          memberBranchList: { include: { brand: true } },
-          memberBrandList: { include: { branches: true } },
+          saleProfile: true,
+          financeProfile: true,
+          brands: { include: { brand: true } },
+          branches: { include: { branch: true } },
+          membership: true,
+          user_package: true,
+          trainer_package: true,
+          attendance: true,
+          session: true,
         },
       });
 
@@ -192,45 +169,50 @@ export class UsersService {
     }
   }
 
-  async findAll(query?: { role?: string; brand?: number; branch?: number }) {
+  async findAll(query?: {
+    role?: string;
+    brandId?: number;
+    branchId?: number;
+  }) {
     try {
       const where: Prisma.UserWhereInput = { isDeleted: false };
 
       if (query?.role) {
         const role = query.role.toUpperCase() as Role;
         where.role = role;
-
-        if (role === 'MEMBER') {
-          if (query.brand)
-            where.memberBrandList = { some: { id: Number(query.brand) } };
-          if (query.branch)
-            where.memberBranchList = { some: { id: Number(query.branch) } };
-        } else {
-          if (query.brand) where.brandId = Number(query.brand);
-          if (query.branch) where.branchId = Number(query.branch);
-        }
       }
 
+      if (query?.brandId) {
+        where.brands = { some: { brandId: Number(query.brandId) } };
+      }
+
+      if (query?.branchId) {
+        where.branches = { some: { branchId: Number(query.branchId) } };
+      }
       const users = await this.prisma.user.findMany({
         where,
         orderBy: { id: 'asc' },
         include: {
           trainerProfile: true,
           memberProfile: true,
-          brand: true,
-          branch: true,
-          attendance: { where: { isDeleted: false } },
-          gymPackages: true,
-          trainerMemberships: true,
-          memberships: true,
-          memberBrandList: {
-            ...(query?.brand ? { where: { id: Number(query.brand) } } : {}),
-            include: { branches: true },
-          },
-          memberBranchList: {
-            ...(query?.branch ? { where: { id: Number(query.branch) } } : {}),
+          brands: {
+            where: {
+              ...(query && query.brandId && { brandId: Number(query.brandId) }),
+            },
             include: { brand: true },
           },
+          branches: {
+            where: {
+              ...(query &&
+                query.branchId && { branchId: Number(query.branchId) }),
+            },
+            include: { branch: true },
+          },
+          membership: true,
+          user_package: true,
+          trainer_package: true,
+          attendance: true,
+          session: true,
         },
       });
 
@@ -253,14 +235,13 @@ export class UsersService {
         include: {
           trainerProfile: true,
           memberProfile: true,
-          brand: true,
-          branch: true,
-          attendance: { where: { isDeleted: false } },
-          gymPackages: true,
-          trainerMemberships: true,
-          memberships: true,
-          memberBrandList: true,
-          memberBranchList: true,
+          brands: { include: { brand: true } },
+          branches: { include: { branch: true } },
+          membership: true,
+          user_package: true,
+          trainer_package: true,
+          attendance: true,
+          session: true,
         },
       });
 
@@ -352,7 +333,6 @@ export class UsersService {
           throw new NotFoundException(
             `Brand with ${updateUserDto.brandId} not exist`,
           );
-        updatedData.brand = { connect: { id: Number(updateUserDto.brandId) } };
       }
       if (updateUserDto.branchId) {
         const branch = await this.prisma.branch.findFirst({
@@ -362,9 +342,6 @@ export class UsersService {
           throw new NotFoundException(
             `Branch with ${updateUserDto.brandId} not exist`,
           );
-        updatedData.branch = {
-          connect: { id: Number(updateUserDto.branchId) },
-        };
       }
       const specialtiesArray: string[] | undefined =
         typeof updateUserDto.specialties === 'string'
@@ -438,11 +415,6 @@ export class UsersService {
         updatedData.photoUrl = uploaded.url;
       }
 
-      // If role is MEMBER → brandId and branchId should be null
-      if (updatedData.role === 'MEMBER') {
-        updatedData.brand = { disconnect: true };
-        updatedData.branch = { disconnect: true };
-      }
       // Update user
       const updatedUser = await this.prisma.user.update({
         where: { id },
@@ -450,12 +422,13 @@ export class UsersService {
         include: {
           trainerProfile: true,
           memberProfile: true,
-          saleProfile: true,
-          financeProfile: true,
-          brand: true,
-          branch: true,
-          memberBrandList: true,
-          memberBranchList: true,
+          brands: { include: { brand: true } },
+          branches: { include: { branch: true } },
+          membership: true,
+          user_package: true,
+          trainer_package: true,
+          attendance: true,
+          session: true,
         },
       });
 
@@ -486,12 +459,33 @@ export class UsersService {
           where: { userId: id, isDeleted: false },
           data: { isDeleted: true },
         });
-        await prisma.membershipAssignment.updateMany({
+        await prisma.attendance.updateMany({
+          where: { userId: id, isDeleted: false },
+          data: { isDeleted: true },
+        });
+
+        await this.prisma.userBranchAssignment.updateMany({
+          where: { userId: id },
+          data: { isDeleted: true },
+        });
+
+        await this.prisma.userBrandAssignment.updateMany({
+          where: { userId: id },
+          data: { isDeleted: true },
+        });
+
+        await this.prisma.userMembershipAssignment.updateMany({
+          where: { userId: id },
+          data: { isDeleted: true },
+        });
+
+        await this.prisma.userGymPackageAssignment.updateMany({
           where: { memberId: id },
           data: { isDeleted: true },
         });
-        await prisma.attendance.updateMany({
-          where: { userId: id, isDeleted: false },
+
+        await this.prisma.trainerGymPackageAssignment.updateMany({
+          where: { trainerId: id },
           data: { isDeleted: true },
         });
 
@@ -508,90 +502,6 @@ export class UsersService {
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : 'Failed to delete user';
-      throw new InternalServerErrorException(errorMessage);
-    }
-  }
-
-  async updateBrandAndBranchForMember(
-    id: number,
-    datas: { brand: string[]; branch: string[] },
-  ) {
-    try {
-      const { brand, branch } = datas;
-      const existUser = await this.prisma.user.findUnique({
-        where: { id, isDeleted: false },
-      });
-      if (!existUser)
-        throw new NotFoundException(`User Id ${id} doesn't exist.`);
-
-      const brandIdsToCheck: number[] = [
-        ...(brand?.map((id: string | number) => Number(id)) ?? []),
-      ];
-
-      if (brandIdsToCheck.length > 0) {
-        const count = await this.prisma.brand.count({
-          where: { id: { in: brandIdsToCheck }, isDeleted: false },
-        });
-
-        if (count !== brandIdsToCheck.length) {
-          throw new ConflictException('Some brand(s) do not exist');
-        }
-      }
-
-      const branchIdsToCheck: number[] = [
-        ...(branch?.map((id: string | number) => Number(id)) ?? []),
-      ];
-
-      if (branchIdsToCheck.length > 0) {
-        const count: number = await this.prisma.branch.count({
-          where: { id: { in: branchIdsToCheck }, isDeleted: false },
-        });
-        if (count !== branchIdsToCheck.length)
-          throw new ConflictException('Some branch(s) do not exist');
-      }
-
-      const user = await this.prisma.user.update({
-        where: { id },
-        data: {
-          memberBranchList: {
-            set: [], // clear existing
-            ...(branchIdsToCheck.length > 0
-              ? {
-                  connect: branchIdsToCheck.map((id: number) => ({
-                    id: Number(id),
-                  })),
-                }
-              : {}),
-          },
-          memberBrandList: {
-            set: [], // clear existing
-            ...(brandIdsToCheck.length > 0
-              ? {
-                  connect: brandIdsToCheck.map((id: number) => ({
-                    id: Number(id),
-                  })),
-                }
-              : {}),
-          },
-        },
-        include: {
-          brand: true,
-          branch: true,
-          memberBranchList: true,
-          memberBrandList: true,
-        },
-      });
-
-      return {
-        success: true,
-        message: 'UPDATED_BRAND_AND_BRANCH_FOR_MEMBER',
-        data: user,
-      };
-    } catch (error: unknown) {
-      const errorMessage: string =
-        error instanceof Error
-          ? error.message
-          : 'Failed to update brand and branch for member';
       throw new InternalServerErrorException(errorMessage);
     }
   }

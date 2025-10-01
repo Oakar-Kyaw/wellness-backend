@@ -13,9 +13,9 @@ import { AuthGuard } from './authguard';
       global: true,
       secret: envConfig().JWTSecret,
       //for testing
-      signOptions: { expiresIn: '600s' },
+      //signOptions: { expiresIn: '600s' },
       // //for production
-      // signOptions: { expiresIn: '86400s' },
+      signOptions: { expiresIn: '86400s' },
     }),
   ],
   providers: [AuthService, AuthGuard],
