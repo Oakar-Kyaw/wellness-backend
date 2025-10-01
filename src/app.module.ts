@@ -19,6 +19,7 @@ import { UserBranchAssignmentModule } from './user-branch-assignment/user-branch
 import { UserMembershipAssignmentModule } from './user-membership-assignment/user-membership-assignment.module';
 import { UserGympackageAssignmentModule } from './user-gympackage-assignment/user-gympackage-assignment.module';
 import { TrainerGympackageAssignmentModule } from './trainer-gympackage-assignment/trainer-gympackage-assignment.module';
+import { PushNotificationModule } from './push-notification/push-notification.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { TrainerGympackageAssignmentModule } from './trainer-gympackage-assignme
     UserMembershipAssignmentModule,
     UserGympackageAssignmentModule,
     TrainerGympackageAssignmentModule,
+    PushNotificationModule,
   ],
   controllers: [AppController],
   providers: [
