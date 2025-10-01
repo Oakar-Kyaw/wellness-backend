@@ -56,7 +56,10 @@ export class AuthService {
 
       const existingUser = await this.prisma.user.findFirst({
         where: query,
-        include: { branches: true, brands: true },
+        include: {
+          branches: { include: { branch: true } },
+          brands: { include: { brand: true } },
+        },
       });
 
       console.log(
@@ -105,12 +108,17 @@ export class AuthService {
         name: existingUser.name,
         email: existingUser.email,
         phone: existingUser.phone,
-        brandId: existingUser.brands.length
-          ? existingUser.brands[0].brandId
-          : null,
-        branchId: existingUser.branches.length
-          ? existingUser.branches[0].id
-          : null,
+        //except member
+        brandId:
+          existingUser.role != 'MEMBER' && existingUser.brands.length
+            ? existingUser.brands[0].brandId
+            : null,
+        branchId:
+          existingUser.role != 'MEMBER' && existingUser.branches.length
+            ? existingUser.branches[0].branchId
+            : null,
+        memberBrands: existingUser.brands,
+        memberBranches: existingUser.branches,
       };
       return {
         success: true,

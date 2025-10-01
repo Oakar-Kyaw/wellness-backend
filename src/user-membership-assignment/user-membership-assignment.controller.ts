@@ -71,7 +71,15 @@ export class UserMembershipAssignmentController {
     type: ServerErrorResponseDto,
   })
   @Serialize(UserMembershipAssignmentListResponseDto)
-  findAll(@Query() query: { userId?: string; membershipId?: string }) {
+  findAll(
+    @Query()
+    query: {
+      userId?: string;
+      membershipId?: string;
+      brandId?: string;
+      branchId?: string;
+    },
+  ) {
     return this.userMembershipAssignmentService.findAll(query);
   }
 

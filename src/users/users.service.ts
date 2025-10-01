@@ -12,6 +12,7 @@ import { UpdateUserWithProfileDto } from './dto/update-user.dto';
 import { hashedPassword } from '../shared/utils/hash';
 import { Request } from 'express';
 import upload from 'src/shared/utils/upload';
+import { endDateCalculation } from 'src/shared/utils/date';
 
 @Injectable()
 export class UsersService {
@@ -99,6 +100,26 @@ export class UsersService {
         };
       }
 
+      //check membership id exist or not
+      if (createUserDto?.membershipId) {
+        const membership = await this.prisma.membership.findUnique({
+          where: { id: Number(createUserDto.membershipId), isDeleted: false },
+        });
+        if (!membership)
+          throw new NotFoundException(
+            `Membership ${createUserDto.membershipId} do not exist`,
+          );
+        userData.membership = {
+          create: {
+            membershipId: membership.id,
+            brandId: createUserDto.brandId ?? undefined,
+            branchId: createUserDto.branchId ?? undefined,
+            price: membership.price ?? 0,
+            startDate: new Date(),
+            endDate: endDateCalculation(new Date(), membership.durationDays),
+          },
+        };
+      }
       // Handle profiles by role
       switch (createUserDto.role?.toUpperCase()) {
         case 'TRAINER':
@@ -149,7 +170,10 @@ export class UsersService {
           financeProfile: true,
           brands: { include: { brand: true } },
           branches: { include: { branch: true } },
-          membership: true,
+          membership: {
+            where: { isDeleted: false },
+            include: { branch: true, brand: true, membership: true },
+          },
           user_package: true,
           trainer_package: true,
           attendance: true,
@@ -208,7 +232,10 @@ export class UsersService {
             },
             include: { branch: true },
           },
-          membership: true,
+          membership: {
+            where: { isDeleted: false },
+            include: { branch: true, brand: true, membership: true },
+          },
           user_package: true,
           trainer_package: true,
           attendance: true,
@@ -237,7 +264,10 @@ export class UsersService {
           memberProfile: true,
           brands: { include: { brand: true } },
           branches: { include: { branch: true } },
-          membership: true,
+          membership: {
+            where: { isDeleted: false },
+            include: { branch: true, brand: true, membership: true },
+          },
           user_package: true,
           trainer_package: true,
           attendance: true,
@@ -424,7 +454,10 @@ export class UsersService {
           memberProfile: true,
           brands: { include: { brand: true } },
           branches: { include: { branch: true } },
-          membership: true,
+          membership: {
+            where: { isDeleted: false },
+            include: { branch: true, brand: true, membership: true },
+          },
           user_package: true,
           trainer_package: true,
           attendance: true,

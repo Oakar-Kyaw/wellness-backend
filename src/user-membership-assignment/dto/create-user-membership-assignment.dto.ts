@@ -44,6 +44,18 @@ export class CreateUserMembershipAssignmentDto {
   )
   readonly startDate: Date;
 
+  @ApiProperty({
+    description: 'end date of membership',
+    example: '2024-01-15T00:00:00.000Z',
+  })
+  @Expose()
+  @IsOptional()
+  @IsDateString()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? new Date(value).toISOString() : value,
+  )
+  endDate?: Date;
+
   @ApiPropertyOptional({
     description: 'Price of membership assignment',
     example: 150000,
@@ -59,4 +71,28 @@ export class CreateUserMembershipAssignmentDto {
         : value,
   )
   readonly price?: number;
+
+  @Expose()
+  @IsOptional()
+  @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    value === null || value === undefined
+      ? null
+      : typeof value === 'string'
+        ? Number(value)
+        : value,
+  )
+  brandId?: number;
+
+  @Expose()
+  @IsOptional()
+  @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    value === null || value === undefined
+      ? null
+      : typeof value === 'string'
+        ? Number(value)
+        : value,
+  )
+  branchId?: number;
 }

@@ -70,6 +70,11 @@ export class IMembershipInfoDto {
   @ApiProperty({ example: 30 })
   @Expose()
   durationDays: number;
+
+  @ApiProperty({ type: () => IBrandResponse })
+  @Expose()
+  @Type(() => IBrandResponse)
+  brand: IBrandResponse;
 }
 
 class BaseMembershipResponseDto<T> {

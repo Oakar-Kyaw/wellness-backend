@@ -175,6 +175,18 @@ export class CreateUserWithProfileDto {
   )
   readonly branchId?: number;
 
+  @ApiPropertyOptional({
+    description: 'brand id for multi-tent',
+    example: 1,
+  })
+  @Expose()
+  @IsOptional()
+  @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    !value ? null : typeof value === 'string' ? parseInt(value, 10) : value,
+  )
+  readonly membershipId?: number;
+
   // -------- Member-only fields --------
   @ApiProperty({ example: 'XXXXXXX', required: false })
   @Expose()

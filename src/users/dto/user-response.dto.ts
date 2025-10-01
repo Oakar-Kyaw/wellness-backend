@@ -4,6 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IAttendanceResponseDto } from '../../attendances/dto/attendance-response.dto';
 import { UserBrandAssignmentResponseDto } from 'src/user-brand-assignment/dto/user-brand-assignment-response.dto';
 import { UserBranchAssignmentResponseDto } from 'src/user-branch-assignment/dto/user-branch-assignment-response.dto';
+import { UserMembershipAssignmentResponseDto } from 'src/user-membership-assignment/dto/user-membership-assignment-response.dto';
 
 class MemberProfileResponseDto {
   @ApiProperty({ example: 'XXXXXXX', required: false })
@@ -178,6 +179,14 @@ export class UserResponseDto {
   @Expose()
   @Type(() => UserBranchAssignmentResponseDto)
   readonly branches: UserBranchAssignmentResponseDto;
+
+  @ApiProperty({
+    description: 'user and membership data relation',
+    type: () => [UserMembershipAssignmentResponseDto],
+  })
+  @Expose()
+  @Type(() => UserMembershipAssignmentResponseDto)
+  readonly membership: UserBranchAssignmentResponseDto[];
 
   @ApiProperty({ type: () => MemberProfileResponseDto, required: false })
   @Expose()

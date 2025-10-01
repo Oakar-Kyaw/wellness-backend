@@ -26,6 +26,7 @@ import {
   UnauthorizeResponseDto,
 } from '../shared/interceptor/error-response.dto';
 import { Serialize } from '../shared/interceptor/response.interceptor';
+import { Public } from 'src/shared/decorators/public.decorator';
 
 @ApiTags('Membership')
 @Controller('api/v1/memberships')
@@ -54,6 +55,7 @@ export class MembershipassigmentsController {
     return this.membershipService.create(createMembershipDto);
   }
 
+  @Public()
   @Get()
   @ApiResponse({
     status: 200,

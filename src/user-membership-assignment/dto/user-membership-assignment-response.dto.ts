@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
+import { IBranchResponse } from 'src/branch/dto/branch-response.dto';
+import { IBrandResponse } from 'src/brand/dto/brand-reponse.dto';
 import { IMembershipInfoDto } from 'src/membership/dto/membership-response.dto';
 import { IUserInfoDto } from 'src/users/dto/user-response.dto';
 
@@ -26,11 +28,32 @@ export class UserMembershipAssignmentResponseDto {
   membershipId: number;
 
   @ApiProperty({
+    description: "Brand's ID",
+    example: 1,
+  })
+  @Expose()
+  brandId: number;
+
+  @ApiProperty({
+    description: "Branch's ID",
+    example: 1,
+  })
+  @Expose()
+  branchId: number;
+
+  @ApiProperty({
     description: 'Start date of membership',
     example: '2024-01-15T00:00:00.000Z',
   })
   @Expose()
   startDate: Date;
+
+  @ApiProperty({
+    description: 'end date of membership',
+    example: '2024-01-15T00:00:00.000Z',
+  })
+  @Expose()
+  endDate: Date;
 
   @ApiProperty({
     description: 'Price of membership assignment',
@@ -76,6 +99,22 @@ export class UserMembershipAssignmentResponseDto {
   @Expose()
   @Type(() => IUserInfoDto)
   user: IUserInfoDto;
+
+  @ApiProperty({
+    description: 'brand details',
+    type: () => IBrandResponse,
+  })
+  @Expose()
+  @Type(() => IBrandResponse)
+  brand: IBrandResponse;
+
+  @ApiProperty({
+    description: 'Branch details',
+    type: () => IBranchResponse,
+  })
+  @Expose()
+  @Type(() => IBranchResponse)
+  branch: IBranchResponse;
 }
 
 export class UserMembershipAssignmentListResponseDto {

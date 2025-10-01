@@ -1,6 +1,8 @@
 // src/auth/dto/login-response.dto.ts
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
+import { UserBranchAssignmentResponseDto } from 'src/user-branch-assignment/dto/user-branch-assignment-response.dto';
+import { UserBrandAssignmentResponseDto } from 'src/user-brand-assignment/dto/user-brand-assignment-response.dto';
 
 export class LoginUserResponseDto {
   @ApiProperty({ example: 12 })
@@ -26,6 +28,17 @@ export class LoginUserResponseDto {
   @ApiProperty({ example: '555-555-5555' })
   @Expose()
   branchId: number;
+
+  //for member, brand and branch will be arrray
+  @ApiProperty({ type: () => [UserBrandAssignmentResponseDto] })
+  @Expose()
+  @Type(() => UserBrandAssignmentResponseDto)
+  memberBrands: UserBrandAssignmentResponseDto[];
+
+  @ApiProperty({ type: () => [UserBranchAssignmentResponseDto] })
+  @Expose()
+  @Type(() => UserBranchAssignmentResponseDto)
+  memberBranches: UserBranchAssignmentResponseDto[];
 }
 
 export class LoginResponseDto {
