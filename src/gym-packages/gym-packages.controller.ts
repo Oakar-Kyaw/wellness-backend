@@ -56,8 +56,8 @@ export class GympackagesController {
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  create(@Request() req, @Body() createGympackageDto: CreateGymPackageDto) {
-    return this.gympackagesService.create(req, createGympackageDto);
+  create(@Body() createGympackageDto: CreateGymPackageDto) {
+    return this.gympackagesService.create(createGympackageDto);
   }
 
   @Get()
@@ -72,7 +72,7 @@ export class GympackagesController {
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  findAll(@Query() queryData: { brandId?: number; branchId?: number }) {
+  findAll(@Query() queryData: { brandId?: number }) {
     return this.gympackagesService.findAll(queryData);
   }
 
@@ -155,7 +155,7 @@ export class GympackagesController {
     description: 'Internal Server Error',
     type: ServerErrorResponseDto,
   })
-  remove(@Param('id') id: string, @Request() req) {
-    return this.gympackagesService.remove(+id, req);
+  remove(@Param('id') id: string) {
+    return this.gympackagesService.remove(+id);
   }
 }

@@ -13,14 +13,9 @@ import {
   IsInt,
   ValidateIf,
   IsBoolean,
-  ValidateNested,
 } from 'class-validator';
 import { Gender, Role, MaritalStatus } from '@prisma/client';
-import { CreateAttendanceDto } from '../../attendances/dto/create-attendance.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CreateMembershipAssignmentDto } from '../../membership-assigments/dto/create-membershipassigment.dto';
-import { CreateGymPackageDto } from '../../gym-packages/dto/create-gympackage.dto';
-import { CreateBranchDto } from 'src/branch/dto/create-branch.dto';
 export class CreateUserWithProfileDto {
   // -------- User Base --------
   @ApiProperty({
@@ -117,6 +112,34 @@ export class CreateUserWithProfileDto {
   )
   readonly phone: string;
 
+  @Expose()
+  @IsOptional()
+  @IsString()
+  @ApiPropertyOptional({
+    description: 'User occupation',
+    example: 'Software Engineer',
+  })
+  occupation: string;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  @ApiPropertyOptional({
+    description: 'User referral source',
+    example: 'Friend, Online Ad, Social Media, Other',
+  })
+  referralSource: string;
+
+  @Expose()
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @ApiPropertyOptional({
+    description: 'User fitness goals',
+    example: ['Lose weight', 'Build muscle', 'Improve endurance', 'other'],
+  })
+  fitnessGoal: string[];
+
   // -------- Soft-delete flag --------
   @ApiPropertyOptional({
     description: 'Soft delete flag',
@@ -136,7 +159,7 @@ export class CreateUserWithProfileDto {
   @IsOptional()
   @IsNumber()
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? parseInt(value, 10) : value,
+    !value ? null : typeof value === 'string' ? parseInt(value, 10) : value,
   )
   readonly brandId?: number;
 
@@ -148,9 +171,21 @@ export class CreateUserWithProfileDto {
   @IsOptional()
   @IsNumber()
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? parseInt(value, 10) : value,
+    !value ? null : typeof value === 'string' ? parseInt(value, 10) : value,
   )
   readonly branchId?: number;
+
+  @ApiPropertyOptional({
+    description: 'brand id for multi-tent',
+    example: 1,
+  })
+  @Expose()
+  @IsOptional()
+  @IsNumber()
+  @Transform(({ value }: { value: unknown }) =>
+    !value ? null : typeof value === 'string' ? parseInt(value, 10) : value,
+  )
+  readonly membershipId?: number;
 
   // -------- Member-only fields --------
   @ApiProperty({ example: 'XXXXXXX', required: false })
@@ -200,19 +235,6 @@ export class CreateUserWithProfileDto {
     typeof value === 'string' ? Number(value) : undefined,
   )
   readonly height?: number;
-
-  // @ApiPropertyOptional({
-  //   description: 'Age',
-  //   type: Number,
-  //   example: 20,
-  // })
-  // @Expose()
-  // @IsOptional()
-  // @IsNumber()
-  // @Transform(({ value }: { value: unknown }) =>
-  //   typeof value === 'string' ? Number(value) : undefined,
-  // )
-  // readonly age?: number;
 
   @ApiPropertyOptional({
     example: Gender,
@@ -279,69 +301,4 @@ export class CreateUserWithProfileDto {
     typeof value === 'string' ? Number(value) : 0,
   )
   readonly salary?: number;
-
-  // -------- Relations --------
-  @ApiPropertyOptional({
-    description: 'User attendances',
-    type: [CreateAttendanceDto],
-    example: [
-      {
-        date: '2025-08-11T10:00:00.000Z',
-        status: 'present',
-      },
-    ],
-  })
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => CreateAttendanceDto)
-  readonly attendances?: CreateAttendanceDto[];
-
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => CreateGymPackageDto)
-  readonly gymPackages?: CreateGymPackageDto[];
-
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => CreateMembershipAssignmentDto)
-  readonly memberships?: CreateMembershipAssignmentDto[];
-
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => CreateMembershipAssignmentDto)
-  readonly trainerMemberships?: CreateMembershipAssignmentDto[];
-
-  @Expose()
-  @IsOptional()
-  @IsArray()
-  //@Type(()=> IBrandResponse)
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? JSON.parse(value) : value,
-  )
-  readonly brandList?: number[];
-
-  @Expose()
-  @IsArray()
-  @IsOptional()
-  //@Type(()=> IBrandResponse)
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? JSON.parse(value) : value,
-  )
-  readonly branchList?: CreateBranchDto[];
-
-  @Expose()
-  @IsArray()
-  @IsOptional()
-  //@Type(()=> IBrandResponse)
-  readonly memberBrandList?: string[];
-
-  @Expose()
-  @IsArray()
-  @IsOptional()
-  //@Type(()=> IBrandResponse)
-  readonly memberBranchList?: string[];
 }

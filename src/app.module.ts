@@ -6,7 +6,7 @@ import { UsersModule } from './users/users.module';
 import { PrismaModule } from './shared/prisma/prisma.module';
 import { AttendancesModule } from './attendances/attendances.module';
 import { GympackagesModule } from './gym-packages/gym-packages.module';
-import { MembershipassigmentsModule } from './membership-assigments/membership-assigments.module';
+import { MembershipassigmentsModule } from './membership/membership-assigments.module';
 import { AuthModule } from './auth/auth.module';
 import envConfig from '../config/envConfig';
 import { APP_GUARD } from '@nestjs/core';
@@ -14,6 +14,11 @@ import { AuthGuard } from './auth/authguard';
 import { BrandModule } from './brand/brand.module';
 import { BranchModule } from './branch/branch.module';
 import { QrSystemModule } from './qr-system/qr-system.module';
+import { UserBrandAssignmentModule } from './user-brand-assignment/user-brand-assignment.module';
+import { UserBranchAssignmentModule } from './user-branch-assignment/user-branch-assignment.module';
+import { UserMembershipAssignmentModule } from './user-membership-assignment/user-membership-assignment.module';
+import { UserGympackageAssignmentModule } from './user-gympackage-assignment/user-gympackage-assignment.module';
+import { TrainerGympackageAssignmentModule } from './trainer-gympackage-assignment/trainer-gympackage-assignment.module';
 import { PushNotificationModule } from './push-notification/push-notification.module';
 
 @Module({
@@ -31,6 +36,11 @@ import { PushNotificationModule } from './push-notification/push-notification.mo
     BrandModule,
     BranchModule,
     QrSystemModule,
+    UserBrandAssignmentModule,
+    UserBranchAssignmentModule,
+    UserMembershipAssignmentModule,
+    UserGympackageAssignmentModule,
+    TrainerGympackageAssignmentModule,
     PushNotificationModule,
   ],
   controllers: [AppController],

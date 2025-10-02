@@ -1,70 +1,72 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import { IMembershipAssignmentInfoDto } from '../../membership-assigments/dto/membership-assignment-response.dto';
-import { IUserInfoDto } from '../../users/dto/user-response.dto';
 import { IBrandResponse } from 'src/brand/dto/brand-reponse.dto';
+import { TrainerGymPackageAssignmentResponseDto } from 'src/trainer-gympackage-assignment/dto/trainer-gympackage-assignment-response.dto';
+import { UserGymPackageAssignmentResponseDto } from 'src/user-gympackage-assignment/dto/user-package-assignment-response.dto';
 
-export class GymPackageResponseWithRelationsDto {
+export class GymPackageresponseWithDto {
+  @Expose()
   @ApiProperty({ example: 1 })
-  @Expose()
-  id: number;
+  readonly id: number;
 
-  @ApiProperty({ example: 'Group Package' })
   @Expose()
-  title: string;
+  @ApiPropertyOptional({ example: 'Premium Fitness Package' })
+  readonly title: string;
+
+  @Expose()
+  @ApiPropertyOptional({
+    example: 'Full access to gym and classes for 3 months',
+  })
+  readonly price: number;
+
+  @Expose()
+  @ApiProperty({ example: false })
+  readonly isDeleted: boolean;
+
+  @Expose()
+  @ApiProperty({ example: '90', description: 'Duration in days' })
+  durationDays: number;
+
+  @Expose()
+  @ApiPropertyOptional({ example: '2', type: Number })
+  readonly brandId?: number;
+
+  @Expose()
+  @ApiProperty({ example: '2024-10-01T12:34:56.789Z' })
+  readonly createdAt: Date;
+
+  @Expose()
+  @ApiProperty({ example: '2024-10-01T12:34:56.789Z' })
+  readonly updatedAt: Date;
 
   @ApiProperty({
-    example: 'Trainer-led group sessions for small groups',
+    description: 'Brand details',
+    type: () => IBrandResponse,
     nullable: true,
   })
   @Expose()
-  description?: string;
-
-  @ApiProperty({ example: 90000 })
-  @Expose()
-  price: number;
-
-  @ApiProperty({ example: 75 })
-  @Expose()
-  durationDays: number;
-
-  @ApiProperty({ example: '2025-08-12T07:38:22.457Z' })
-  @Expose()
-  createdAt: string;
-
-  @ApiProperty({ example: '2025-08-12T11:36:49.204Z' })
-  @Expose()
-  updatedAt: string;
-
-  @ApiProperty({ example: 4, nullable: true })
-  @Expose()
-  createdById?: number;
-
-  @ApiProperty({ example: `${false} | ${true}` })
-  @Expose()
-  isDeleted: boolean;
-
-  @ApiProperty({ type: () => [IMembershipAssignmentInfoDto], nullable: true })
-  @Expose()
-  @Type(() => IMembershipAssignmentInfoDto)
-  assignments?: IMembershipAssignmentInfoDto[];
-
-  @ApiProperty({ type: () => IUserInfoDto, nullable: true })
-  @Expose()
-  @Type(() => IUserInfoDto)
-  createdBy?: IUserInfoDto;
-
-  @Expose()
-  @ApiProperty({ example: 3 })
-  brandId: number;
-
-  @Expose()
   @Type(() => IBrandResponse)
-  brand: IBrandResponse;
+  brand?: IBrandResponse | null;
+
+  @ApiPropertyOptional({
+    description: 'user associated with this Gym Package',
+    type: () => [UserGymPackageAssignmentResponseDto],
+  })
+  @Expose()
+  @Type(() => UserGymPackageAssignmentResponseDto)
+  memberPackage: UserGymPackageAssignmentResponseDto[];
+
+  @ApiPropertyOptional({
+    description: 'trainer associated with this Gym Package',
+    type: () => [TrainerGymPackageAssignmentResponseDto],
+  })
+  @Expose()
+  @Type(() => TrainerGymPackageAssignmentResponseDto)
+  trainerPackage: TrainerGymPackageAssignmentResponseDto[];
 }
 
 //expose for other model
-export class IGymPackageResponse {
+export class IGymPackageInfoResponse {
   @ApiProperty({ example: 1 })
   @Expose()
   id: number;
@@ -73,24 +75,13 @@ export class IGymPackageResponse {
   @Expose()
   title: string;
 
-  @ApiProperty({
-    example: 'Trainer-led group sessions for family groups',
-    nullable: true,
-  })
   @Expose()
-  description?: string;
-
-  @ApiProperty({ example: 90000 })
-  @Expose()
+  @ApiPropertyOptional({ example: 3 })
   price: number;
 
-  @ApiProperty({ example: 65 })
   @Expose()
+  @ApiPropertyOptional({ example: 5 })
   durationDays: number;
-
-  @ApiProperty({ example: `${false} | ${true}` })
-  @Expose()
-  isDeleted: boolean;
 }
 
 export class GymPackageListResponseDto {
@@ -102,10 +93,10 @@ export class GymPackageListResponseDto {
   @Expose()
   message: string;
 
-  @ApiProperty({ type: () => [GymPackageResponseWithRelationsDto] })
+  @ApiProperty({ type: () => [GymPackageresponseWithDto] })
   @Expose()
-  @Type(() => GymPackageResponseWithRelationsDto)
-  data: GymPackageResponseWithRelationsDto[];
+  @Type(() => GymPackageresponseWithDto)
+  data: GymPackageresponseWithDto[];
 }
 
 export class CreatedGymPackageResponseDto {
@@ -117,10 +108,10 @@ export class CreatedGymPackageResponseDto {
   @Expose()
   message: string;
 
-  @ApiProperty({ type: () => GymPackageResponseWithRelationsDto })
+  @ApiProperty({ type: () => GymPackageresponseWithDto })
   @Expose()
-  @Type(() => GymPackageResponseWithRelationsDto)
-  data: GymPackageResponseWithRelationsDto;
+  @Type(() => GymPackageresponseWithDto)
+  data: GymPackageresponseWithDto;
 }
 
 export class GymPackageByIDResponseDto {
@@ -132,10 +123,10 @@ export class GymPackageByIDResponseDto {
   @Expose()
   message: string;
 
-  @ApiProperty({ type: () => GymPackageResponseWithRelationsDto })
+  @ApiProperty({ type: () => GymPackageresponseWithDto })
   @Expose()
-  @Type(() => GymPackageResponseWithRelationsDto)
-  data: GymPackageResponseWithRelationsDto;
+  @Type(() => GymPackageresponseWithDto)
+  data: GymPackageresponseWithDto;
 }
 
 export class UpdateGymPackageByIDResponseDto {
@@ -147,10 +138,10 @@ export class UpdateGymPackageByIDResponseDto {
   @Expose()
   message: string;
 
-  @ApiProperty({ type: () => GymPackageResponseWithRelationsDto })
+  @ApiProperty({ type: () => GymPackageresponseWithDto })
   @Expose()
-  @Type(() => GymPackageResponseWithRelationsDto)
-  data: GymPackageResponseWithRelationsDto;
+  @Type(() => GymPackageresponseWithDto)
+  data: GymPackageresponseWithDto;
 }
 
 export class DeleteGymPackageByIDResponseDto {
@@ -162,8 +153,8 @@ export class DeleteGymPackageByIDResponseDto {
   @Expose()
   message: string;
 
-  @ApiProperty({ type: () => GymPackageResponseWithRelationsDto })
+  @ApiProperty({ type: () => GymPackageresponseWithDto })
   @Expose()
-  @Type(() => GymPackageResponseWithRelationsDto)
-  data: GymPackageResponseWithRelationsDto;
+  @Type(() => GymPackageresponseWithDto)
+  data: GymPackageresponseWithDto;
 }

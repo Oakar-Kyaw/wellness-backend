@@ -63,6 +63,7 @@ export class UsersController {
     return this.usersService.create(createUserWithProfileDto, file);
   }
 
+  @Public()
   @Get()
   @Serialize(UserListResponseDto)
   @ApiOperation({ summary: 'Get list of users, optionally filtered by role' })
@@ -78,7 +79,7 @@ export class UsersController {
     type: ServerErrorResponseDto,
   })
   async findAll(
-    @Query() query: { role: string; brand: number; branch: number },
+    @Query() query: { role: string; brandId: number; branchId: number },
   ) {
     return this.usersService.findAll(query);
   }
@@ -163,27 +164,14 @@ export class UsersController {
     return this.usersService.remove(id);
   }
 
-  @Serialize(UpdatedUserResponseDto)
-  @Patch(':id/member-brand')
+  @Post(':id/confirm')
   @ApiResponse({
-    status: 200,
-    description: 'UPDATED_BRAND_AND_BRANCH_FOR_MEMBER',
-    type: UpdatedUserResponseDto,
+    status: 201,
+    description: 'User_Confirmed',
+    type: UserByIdResponseDto,
   })
-  @ApiResponse({
-    status: 404,
-    description: 'Not_Data',
-    type: ExistedDataResponseDto,
-  })
-  @ApiResponse({
-    status: 500,
-    description: 'Internal Server Error',
-    type: ServerErrorResponseDto,
-  })
-  updateBrandAndBranch(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() data: { brand: string[]; branch: string[] },
-  ) {
-    return this.usersService.updateBrandAndBranchForMember(id, data);
+  @Serialize(UserByIdResponseDto)
+  verifyUser(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.confirmUser(id);
   }
 }

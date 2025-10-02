@@ -1,8 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { BrandStatus } from '@prisma/client';
-import { IUserInfoDto } from '../../users/dto/user-response.dto'; // adjust import path
 import { IBranchResponse } from 'src/branch/dto/branch-response.dto';
+import { UserBrandAssignmentResponseDto } from 'src/user-brand-assignment/dto/user-brand-assignment-response.dto';
 
 export class BrandResponseWithRelationsDto {
   @ApiProperty({ example: 1 })
@@ -45,10 +45,10 @@ export class BrandResponseWithRelationsDto {
   @Expose()
   isDeleted: boolean;
 
-  @ApiProperty({ type: () => [IUserInfoDto], nullable: true })
+  @ApiProperty({ type: () => [UserBrandAssignmentResponseDto], nullable: true })
   @Expose()
-  @Type(() => IUserInfoDto)
-  users?: IUserInfoDto[];
+  @Type(() => UserBrandAssignmentResponseDto)
+  users?: UserBrandAssignmentResponseDto[];
 
   @ApiProperty({ type: () => [IBranchResponse], nullable: true })
   @Expose()

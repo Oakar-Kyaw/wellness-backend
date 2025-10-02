@@ -9,27 +9,50 @@ import { PrismaService } from 'src/shared/prisma/prisma.service';
 @Injectable()
 export class QrSystemService {
   constructor(private readonly prisma: PrismaService) {}
+
   async check(createQrSystemDto: CreateQrSystemDto) {
-    console.log(createQrSystemDto);
-    const { userId, brandId } = createQrSystemDto;
-    const existingUser = await this.prisma.user.findUnique({
+    const { userId, brandId, branchId } = createQrSystemDto;
+
+    // 1. Validate user
+    const user = await this.prisma.user.findUnique({
       where: { id: userId, isDeleted: false },
     });
-    if (!existingUser)
-      throw new NotFoundException(`User with this ${userId} doesn't exist.`);
-    const existingBrand = await this.prisma.brand.findUnique({
+    if (!user) {
+      throw new NotFoundException(`User with id ${userId} doesn't exist.`);
+    }
+
+    // 2. Validate brand
+    const brand = await this.prisma.brand.findUnique({
       where: { id: brandId, isDeleted: false },
     });
-    if (!existingBrand)
-      throw new NotFoundException(`Brand with this ${userId} doesn't exist.`);
-    const memberships = await this.prisma.membershipAssignment.findFirst({
-      where: { memberId: userId, brandId: brandId, isDeleted: false },
+    if (!brand) {
+      throw new NotFoundException(`Brand with id ${brandId} doesn't exist.`);
+    }
+
+    // 3. Get latest membership assignment for this user
+    const membership = await this.prisma.userMembershipAssignment.findFirst({
+      where: {
+        isDeleted: false,
+        userId,
+        ...(branchId && { branchId }),
+        ...(brandId && { brandId }),
+      },
       orderBy: { id: 'desc' },
     });
-    if (!memberships)
-      throw new NotFoundException(`User doesn't subscribe mebership`);
-    const { endDate } = memberships;
+
+    console.log('membership: ', membership);
+    if (!membership) {
+      throw new NotFoundException(`User does not have any active membership.`);
+    }
+
+    // 4. Validate membership dates
+    const { startDate, endDate } = membership;
     const today = new Date();
+
+    if (!endDate) {
+      throw new BadRequestException(`Membership has no end date configured.`);
+    }
+
     if (today > endDate) {
       const diffTime = today.getTime() - endDate.getTime();
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
@@ -37,12 +60,18 @@ export class QrSystemService {
         `Your membership expired ${diffDays} day(s) ago. Please subscribe again.`,
       );
     }
+
     const diffTime = endDate.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); // ceil so 0.5 day counts as 1
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
     return {
       success: true,
       message: `Your membership is still valid. ${diffDays} ${diffDays > 1 ? 'days' : 'day'} remaining.`,
+      data: {
+        membershipId: membership.id,
+        startDate,
+        endDate,
+      },
     };
   }
 }

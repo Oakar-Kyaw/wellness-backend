@@ -16,6 +16,7 @@ model User {
   createdAt          DateTime               @default(now())
   updatedAt          DateTime               @updatedAt
   isDeleted          Boolean                @default(false)
+  isVerified         Boolean                @default(false)
 
   //profile data
   name               String
@@ -26,14 +27,19 @@ model User {
   maritalStatus      MaritalStatus?         @default(SINGLE)
   address            String?
 
+   //other data
+  occupation          String?
+
+  //how do you know our gym?
+  referralSource     String?
+  
+  fitnessGoal        String[]
+
   //relationship with attendances 
   attendance         Attendance[]           @relation("attendance")
 
   //relationship with bookings
   session            Booking[]              @relation("TrainerSession")
-
-  //relationship with gympackages
-  gymPackages        GymPackage[]           @relation("PackageCreator")
 
   //one to one relationship with finance
   financeProfile     FinanceProfile?
@@ -50,31 +56,20 @@ model User {
   //one to one relationship with trainer
   trainerProfile     TrainerProfile?
 
-  //one to one relationship with memberships
-  memberships        MembershipAssignment[] @relation("MemberMembershipAssignments")
+  brands              UserBrandAssignment[]
 
-  //one to one relationship with trainerMemberships
-  trainerMemberships MembershipAssignment[] @relation("TrainerMembershipAssignments")
+  branches            UserBranchAssignment[] 
 
-  //one to one relationship with branch and user(trainer, sale, manager, finance)
-  branchId           Int?
-  branch             Branch?                @relation("branch", fields: [branchId], references: [id])
+  membership          UserMembershipAssignment[]  
 
-  //one to one relationship with brand and user(trainer, sale, manager, finance)
-  brandId            Int?
-  brand              Brand?                 @relation("brand", fields: [brandId], references: [id])
-
-  //many to many relationship with branch and user(member)
-  memberBranchList   Branch[]               @relation("branchlistformember")
-
-  //many to many relationship with brand and user(member)
-  memberBrandList    Brand[]                @relation("brandlistformember")
+  userPackage        UserGymPackageAssignment[]
+  
+  trainerPackage     TrainerGymPackageAssignment[]
 }
 
 model MemberProfile {
   id          Int       @id @default(autoincrement())
   userId      Int       @unique
-  dateOfBirth DateTime?
   weight      Float?
   height      Float?
   isDeleted   Boolean   @default(false)
@@ -118,116 +113,167 @@ model ManagerProfile {
 }
 
 model Brand {
-  id          Int                    @id @default(autoincrement())
-  name        String
-  logoUrl     String?
-  email       String?
-  phone       String
-  address     String?
-  status      BrandStatus            @default(ACTIVE)
-  createdAt   DateTime               @default(now())
-  updatedAt   DateTime               @updatedAt
-  isDeleted   Boolean                @default(false)
+  id                    Int                    @id @default(autoincrement())
+  name                  String
+  logoUrl               String?
+  email                 String?
+  phone                 String
+  address               String?
+  status                BrandStatus            @default(ACTIVE)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  isDeleted             Boolean                @default(false)
 
   //one to many relationship with brand and attendance
-  attendances Attendance[]           @relation("brandandattendance")
+  attendances           Attendance[]           @relation("brandandattendance")
 
   //one to many relationship with brand and booking
-  bookings    Booking[]              @relation("brandandbooking")
+  bookings              Booking[]              @relation("brandandbooking")
 
   //one to many relationship with brand and branch
-  branches    Branch[]               @relation("brandandbranch")
+  branches              Branch[]               @relation("brandandbranch")
 
-  //one to many relationship with brand and gym package
-  gymPackages GymPackage[]           @relation("brandandgympackage")
+  users                 UserBrandAssignment[]
 
-  //one to many relationship with brand and memberships
-  memberships MembershipAssignment[] @relation("BrandAndMembership")
+  membership            Membership[]           @relation("membershipandbrand")
+  
+  //relationship with gympackages
+  gymPackages           GymPackage[]           @relation("BrandGymPackages")
 
- //one to many relationship with brand and user (trainer, sale, manager, finance)
-  users       User[]                 @relation("brand")
+  //user , membership and brand relationship
+  userBrandMembership UserMembershipAssignment[]
+}
 
-  //many to many relationship with brand and user (member)
-  memberList  User[]                 @relation("brandlistformember")
+model UserBrandAssignment {
+  id         Int           @id @default(autoincrement())
+  isDeleted  Boolean      @default(false)
+
+  //relationship with brand and user
+  userId     Int           
+  user       User          @relation(fields: [userId], references: [id])
+
+  brandId    Int 
+  brand      Brand         @relation(fields: [brandId], references:[id])
 }
 
 model Branch {
-  id          Int          @id @default(autoincrement())
-  name        String
-  phone       String
-  address     String?
-  status      BrandStatus  @default(ACTIVE)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  isDeleted   Boolean      @default(false)
+  id                      Int          @id @default(autoincrement())
+  name                    String
+  phone                   String
+  address                 String?
+  status                  BrandStatus  @default(ACTIVE)
+  createdAt               DateTime     @default(now())
+  updatedAt               DateTime     @updatedAt
+  isDeleted               Boolean      @default(false)
 
   //one to one relationship with brand and branch
-  brandId     Int
-  brand       Brand        @relation("brandandbranch", fields: [brandId], references: [id])
+  brandId                 Int
+  brand                   Brand        @relation("brandandbranch", fields: [brandId], references: [id])
 
   //one to many relationship with branch and attendances
-  attendances Attendance[] @relation("branchandattendance")
+  attendances             Attendance[] @relation("branchandattendance")
 
   //one to many relationship with branch and bookings
-  bookings    Booking[]    @relation("branchandbooking")
+  bookings                Booking[]    @relation("branchandbooking")
   
   //one to many relationship with branch and user (trainer, sale, finance, manager)
-  users       User[]       @relation("branch")
-
-  //many to many relationship with branch and user (member)
-  memberList  User[]       @relation("branchlistformember")
+  users                   UserBranchAssignment[]
+  
+  //user , membership and branch relationship
+  userBranchMembership  UserMembershipAssignment[]
 }
 
-model GymPackage {
+model UserBranchAssignment {
+  id         Int           @id @default(autoincrement())
+  isDeleted   Boolean      @default(false)
+
+  //relationship with branch and user
+  userId     Int           
+  user       User          @relation(fields: [userId], references: [id])
+
+  branchId    Int 
+  branch      Branch         @relation(fields: [branchId], references:[id])
+}
+
+model Membership {
   id           Int                    @id @default(autoincrement())
   title        String
   description  String?
-  price        Int
+  price        Int                    @default(0)
   durationDays Int
   createdAt    DateTime               @default(now())
   updatedAt    DateTime               @updatedAt
   isDeleted    Boolean                @default(false)
 
-  //one to many relationship with gympackage and brand
+  //one to many relationship with membership and brand
   brandId      Int?
-  brand        Brand?                 @relation("brandandgympackage", fields: [brandId], references: [id])
+  brand        Brand?                 @relation("membershipandbrand", fields: [brandId], references: [id])
 
-  //one to many relationship with gymPackage and users
-  createdById  Int?
-  createdBy    User?                  @relation("PackageCreator", fields: [createdById], references: [id])
-
-  //one to many relationship with gymPackage and memberships
-  assignments  MembershipAssignment[] @relation("PackageMembershipAssignments")
+  user          UserMembershipAssignment[]
 }
 
-model MembershipAssignment {
-  id          Int         @id @default(autoincrement())
-  startDate   DateTime
-  endDate     DateTime
-  status      Status      @default(ACTIVE)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  isDeleted   Boolean     @default(false)
-  trainerRate Int?
 
-  //one to many relationship with brand and membership
-  brandId     Int?
-  brand       Brand?      @relation("BrandAndMembership", fields: [brandId], references: [id])
+model UserMembershipAssignment {
+  id                  Int                   @id @default(autoincrement())
+  isDeleted           Boolean                @default(false)
+  startDate           DateTime
+  endDate             DateTime?
 
-  //one to many relationship with membership and user
-  memberId    Int
-  member      User        @relation("MemberMembershipAssignments", fields: [memberId], references: [id])
+  userId              Int
+  membershipId        Int
+  brandId             Int?
+  branchId            Int?
+  price               Int?
 
-  //one to many relationship with membership and package
-  packageId   Int?
-  package     GymPackage? @relation("PackageMembershipAssignments", fields: [packageId], references: [id])
+  user                User                  @relation(fields: [userId], references: [id])
+  membership          Membership            @relation(fields: [membershipId], references: [id])
+  brand               Brand?                @relation(fields: [brandId], references: [id])
+  branch              Branch?               @relation(fields: [branchId], references:[id])               
+}
 
-  //one to many relationship with membership and trainer
-  trainerId   Int?
-  trainer     User?       @relation("TrainerMembershipAssignments", fields: [trainerId], references: [id])
+model GymPackage {
+  id                  Int         @id @default(autoincrement())
+  isDeleted           Boolean     @default(false)
+  title               String?
+  price               Int
 
-  @@index([memberId])
-  @@index([packageId])
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  durationDays        Int?
+
+  //one to many relationship with brand and gympackage
+  brandId             Int?
+  brand               Brand?      @relation("BrandGymPackages", fields: [brandId], references: [id])
+
+  memberPackage      UserGymPackageAssignment[]
+
+  trainerPackage     TrainerGymPackageAssignment[]
+}
+
+model UserGymPackageAssignment {
+  id                  Int         @id @default(autoincrement())
+  isDeleted           Boolean     @default(false)
+  startDate           DateTime
+      
+  memberId            Int
+  member              User        @relation(fields: [memberId], references: [id])
+
+  packageId           Int
+  package             GymPackage  @relation(fields: [packageId], references: [id])
+}
+
+model TrainerGymPackageAssignment {
+  id                  Int         @id @default(autoincrement())
+  isDeleted           Boolean     @default(false)
+  
+  trainerRate         Int?
+
+  trainerId           Int
+  trainer             User        @relation(fields: [trainerId], references: [id])
+
+  packageId           Int
+  package             GymPackage  @relation(fields: [packageId], references: [id])
 }
 
 model Attendance {
@@ -257,6 +303,7 @@ model Attendance {
 
 model Booking {
   id          Int           @id @default(autoincrement())
+  isDeleted   Boolean                @default(false)
   title       String
   description String?
   startTime   DateTime?
@@ -340,4 +387,3 @@ enum MaritalStatus {
   SINGLE
   MARRIED
 }
-

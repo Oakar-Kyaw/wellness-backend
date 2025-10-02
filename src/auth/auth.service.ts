@@ -8,7 +8,6 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../shared/prisma/prisma.service';
 import { comparePassword } from '../shared/utils/hash';
-import { User } from '@prisma/client';
 import { LoginDto } from './dto/login.dto';
 import envConfig from 'config/envConfig';
 import { JwtPayload } from 'src/shared/interface/jwt-payload.interface';
@@ -55,24 +54,27 @@ export class AuthService {
 
       console.log('🔍 Searching for user with query:', query);
 
-      const user: User | null = await this.prisma.user.findFirst({
+      const existingUser = await this.prisma.user.findFirst({
         where: query,
         include: {
-          memberBrandList: true,
-          memberBranchList: true,
+          branches: { include: { branch: true } },
+          brands: { include: { brand: true } },
         },
       });
 
-      console.log('👤 User found:', user ? `Yes (ID: ${user.id} )` : 'No');
+      console.log(
+        '👤 User found:',
+        existingUser ? `Yes (ID: ${existingUser.id} )` : 'No',
+      );
 
-      console.log('usre', user);
+      console.log('usre', existingUser);
 
-      if (!user) {
+      if (!existingUser) {
         throw new UnauthorizedException('Invalid credentials');
       }
 
       // Type-safe password access
-      const hashPassword: string = user.password;
+      const hashPassword: string = existingUser.password;
 
       if (!hashPassword) {
         throw new UnauthorizedException('User has no password set');
@@ -87,21 +89,37 @@ export class AuthService {
       }
 
       const payload: PayloadInterface = {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
+        id: existingUser.id,
+        name: existingUser.name,
+        email: existingUser.email,
+        phone: existingUser.phone,
       };
 
-      console.log('🎫 Generating tokens for user:', user.id);
+      console.log('🎫 Generating tokens for user:', existingUser.id);
       const access_token = await this.jwtService.signAsync(payload);
       const refresh_token = await this.jwtService.signAsync(payload, {
         secret: envConfig().JWT_REFRESH_SECRET,
         expiresIn: '7d',
       });
 
-      console.log('✅ Login successful for user:', user.id);
-
+      console.log('✅ Login successful for user:', existingUser.id);
+      const user = {
+        id: existingUser.id,
+        name: existingUser.name,
+        email: existingUser.email,
+        phone: existingUser.phone,
+        //except member
+        brandId:
+          existingUser.role != 'MEMBER' && existingUser.brands.length
+            ? existingUser.brands[0].brandId
+            : null,
+        branchId:
+          existingUser.role != 'MEMBER' && existingUser.branches.length
+            ? existingUser.branches[0].branchId
+            : null,
+        memberBrands: existingUser.brands,
+        memberBranches: existingUser.branches,
+      };
       return {
         success: true,
         message: 'Login Successful',
