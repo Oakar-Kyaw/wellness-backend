@@ -152,17 +152,21 @@ export class UserResponseDto {
   @Exclude()
   readonly password: string;
 
+  @ApiProperty({ example: false })
+  @Expose()
+  readonly isVerified: boolean;
+
   @ApiProperty({ example: 'Software Engineer', required: false })
   @Expose()
   readonly occupation: string;
 
   @ApiProperty({ example: 'Internet Search', required: false })
   @Expose()
-  readonly referral_source: string;
+  readonly referralSource: string;
 
   @ApiProperty({ example: ['Weight Loss', 'Muscle Gain'], required: false })
   @Expose()
-  readonly fitness_goal: string[];
+  readonly fitnessGoal: string[];
 
   @ApiProperty({
     description: 'brand data for multi-tent',

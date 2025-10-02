@@ -128,7 +128,7 @@ export class CreateUserWithProfileDto {
     description: 'User referral source',
     example: 'Friend, Online Ad, Social Media, Other',
   })
-  referral_source: string;
+  referralSource: string;
 
   @Expose()
   @IsOptional()
@@ -138,7 +138,7 @@ export class CreateUserWithProfileDto {
     description: 'User fitness goals',
     example: ['Lose weight', 'Build muscle', 'Improve endurance', 'other'],
   })
-  fitness_goal: string[];
+  fitnessGoal: string[];
 
   // -------- Soft-delete flag --------
   @ApiPropertyOptional({

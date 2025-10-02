@@ -54,7 +54,7 @@ export class GymPackageresponseWithDto {
   })
   @Expose()
   @Type(() => UserGymPackageAssignmentResponseDto)
-  member_package: UserGymPackageAssignmentResponseDto[];
+  memberPackage: UserGymPackageAssignmentResponseDto[];
 
   @ApiPropertyOptional({
     description: 'trainer associated with this Gym Package',
@@ -62,7 +62,7 @@ export class GymPackageresponseWithDto {
   })
   @Expose()
   @Type(() => TrainerGymPackageAssignmentResponseDto)
-  trainer_package: TrainerGymPackageAssignmentResponseDto[];
+  trainerPackage: TrainerGymPackageAssignmentResponseDto[];
 }
 
 //expose for other model

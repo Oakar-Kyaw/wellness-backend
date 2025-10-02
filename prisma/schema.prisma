@@ -16,7 +16,7 @@ model User {
   createdAt          DateTime               @default(now())
   updatedAt          DateTime               @updatedAt
   isDeleted          Boolean                @default(false)
-  verified           Boolean                @default(false)
+  isVerified         Boolean                @default(false)
 
   //profile data
   name               String
@@ -26,6 +26,14 @@ model User {
   identification     String?
   maritalStatus      MaritalStatus?         @default(SINGLE)
   address            String?
+
+   //other data
+  occupation          String?
+
+  //how do you know our gym?
+  referralSource     String?
+  
+  fitnessGoal        String[]
 
   //relationship with attendances 
   attendance         Attendance[]           @relation("attendance")
@@ -48,23 +56,15 @@ model User {
   //one to one relationship with trainer
   trainerProfile     TrainerProfile?
 
-   //other data
-  occupation          String?
-
-  //how do you know our gym?
-  referral_source     String?
-  
-  fitness_goal        String[]
-
   brands              UserBrandAssignment[]
 
   branches            UserBranchAssignment[] 
 
   membership          UserMembershipAssignment[]  
 
-  user_package        UserGymPackageAssignment[]
+  userPackage        UserGymPackageAssignment[]
   
-  trainer_package     TrainerGymPackageAssignment[]
+  trainerPackage     TrainerGymPackageAssignment[]
 }
 
 model MemberProfile {
@@ -141,7 +141,7 @@ model Brand {
   gymPackages           GymPackage[]           @relation("BrandGymPackages")
 
   //user , membership and brand relationship
-  user_brand_membership UserMembershipAssignment[]
+  userBrandMembership UserMembershipAssignment[]
 }
 
 model UserBrandAssignment {
@@ -180,7 +180,7 @@ model Branch {
   users                   UserBranchAssignment[]
   
   //user , membership and branch relationship
-  user_branch_membership  UserMembershipAssignment[]
+  userBranchMembership  UserMembershipAssignment[]
 }
 
 model UserBranchAssignment {
@@ -246,9 +246,9 @@ model GymPackage {
   brandId             Int?
   brand               Brand?      @relation("BrandGymPackages", fields: [brandId], references: [id])
 
-  member_package      UserGymPackageAssignment[]
+  memberPackage      UserGymPackageAssignment[]
 
-  trainer_package     TrainerGymPackageAssignment[]
+  trainerPackage     TrainerGymPackageAssignment[]
 }
 
 model UserGymPackageAssignment {

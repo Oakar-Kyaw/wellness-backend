@@ -74,8 +74,8 @@ export class UsersService {
         phone: createUserDto.phone,
         role: createUserDto.role,
         occupation: createUserDto.occupation,
-        referral_source: createUserDto.referral_source,
-        fitness_goal: createUserDto.fitness_goal,
+        referralSource: createUserDto.referralSource,
+        fitnessGoal: createUserDto.fitnessGoal,
       };
 
       // Upload file if exists
@@ -174,8 +174,8 @@ export class UsersService {
             where: { isDeleted: false },
             include: { branch: true, brand: true, membership: true },
           },
-          user_package: true,
-          trainer_package: true,
+          userPackage: true,
+          trainerPackage: true,
           attendance: true,
           session: true,
         },
@@ -197,6 +197,7 @@ export class UsersService {
     role?: string;
     brandId?: number;
     branchId?: number;
+    isVerified?: string;
   }) {
     try {
       const where: Prisma.UserWhereInput = { isDeleted: false };
@@ -213,6 +214,11 @@ export class UsersService {
       if (query?.branchId) {
         where.branches = { some: { branchId: Number(query.branchId) } };
       }
+      //query by isVerified
+      if (query?.isVerified) {
+        where.isVerified = query.isVerified === 'true';
+      }
+      console.log('where', where);
       const users = await this.prisma.user.findMany({
         where,
         orderBy: { id: 'asc' },
@@ -236,8 +242,8 @@ export class UsersService {
             where: { isDeleted: false },
             include: { branch: true, brand: true, membership: true },
           },
-          user_package: true,
-          trainer_package: true,
+          userPackage: true,
+          trainerPackage: true,
           attendance: true,
           session: true,
         },
@@ -268,8 +274,8 @@ export class UsersService {
             where: { isDeleted: false },
             include: { branch: true, brand: true, membership: true },
           },
-          user_package: true,
-          trainer_package: true,
+          userPackage: true,
+          trainerPackage: true,
           attendance: true,
           session: true,
         },
@@ -344,6 +350,12 @@ export class UsersService {
       if (updateUserDto.role) updatedData.role = updateUserDto.role;
       if (updateUserDto.phone) updatedData.phone = updateUserDto.phone;
       if (updateUserDto.gender) updatedData.gender = updateUserDto.gender;
+      if (updateUserDto.occupation)
+        updatedData.occupation = updateUserDto.occupation;
+      if (updateUserDto.referralSource)
+        updatedData.referralSource = updateUserDto.referralSource;
+      if (updateUserDto.fitnessGoal)
+        updatedData.fitnessGoal = updateUserDto.fitnessGoal;
       if (updateUserDto?.dateOfBirth)
         updatedData.dateOfBirth = updateUserDto.dateOfBirth;
       if (updateUserDto?.address) updatedData.address = updateUserDto.address;
@@ -458,8 +470,8 @@ export class UsersService {
             where: { isDeleted: false },
             include: { branch: true, brand: true, membership: true },
           },
-          user_package: true,
-          trainer_package: true,
+          userPackage: true,
+          trainerPackage: true,
           attendance: true,
           session: true,
         },
@@ -537,5 +549,35 @@ export class UsersService {
         error instanceof Error ? error.message : 'Failed to delete user';
       throw new InternalServerErrorException(errorMessage);
     }
+  }
+
+  async confirmUser(id: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: id, isDeleted: false },
+    });
+    if (!user) throw new NotFoundException(`User with ID ${id} not found`);
+
+    const updatedUser = await this.prisma.user.update({
+      where: { id: id },
+      data: { isVerified: true },
+      include: {
+        trainerProfile: true,
+        memberProfile: true,
+        brands: { include: { brand: true } },
+        branches: { include: { branch: true } },
+        membership: {
+          where: { isDeleted: false },
+          include: { branch: true, brand: true, membership: true },
+        },
+        userPackage: true,
+        trainerPackage: true,
+      },
+    });
+
+    return {
+      success: true as const,
+      message: 'USER_CONFIRMED' as const,
+      data: updatedUser,
+    };
   }
 }

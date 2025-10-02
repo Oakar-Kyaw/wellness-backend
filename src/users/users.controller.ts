@@ -163,4 +163,15 @@ export class UsersController {
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.usersService.remove(id);
   }
+
+  @Post(':id/confirm')
+  @ApiResponse({
+    status: 201,
+    description: 'User_Confirmed',
+    type: UserByIdResponseDto,
+  })
+  @Serialize(UserByIdResponseDto)
+  verifyUser(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.confirmUser(id);
+  }
 }

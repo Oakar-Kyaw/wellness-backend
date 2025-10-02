@@ -37,8 +37,8 @@ export class GympackagesService {
       data: createDto,
       include: {
         brand: true,
-        member_package: true,
-        trainer_package: true,
+        memberPackage: true,
+        trainerPackage: true,
       },
     });
 
@@ -59,8 +59,8 @@ export class GympackagesService {
       where: query,
       include: {
         brand: true,
-        member_package: true,
-        trainer_package: true,
+        memberPackage: true,
+        trainerPackage: true,
       },
     });
     return {
@@ -75,8 +75,8 @@ export class GympackagesService {
       where: { id: Number(id) },
       include: {
         brand: true,
-        member_package: true,
-        trainer_package: true,
+        memberPackage: true,
+        trainerPackage: true,
       },
     });
 
@@ -120,8 +120,8 @@ export class GympackagesService {
       },
       include: {
         brand: true,
-        member_package: true,
-        trainer_package: true,
+        memberPackage: true,
+        trainerPackage: true,
       },
     });
 

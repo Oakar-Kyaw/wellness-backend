@@ -15,7 +15,10 @@ import { AuthGuard } from './authguard';
       //for testing
       //signOptions: { expiresIn: '600s' },
       // //for production
-      signOptions: { expiresIn: '86400s' },
+      signOptions: {
+        expiresIn:
+          envConfig().environment === 'development' ? '3600s' : '86400s',
+      },
     }),
   ],
   providers: [AuthService, AuthGuard],
