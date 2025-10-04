@@ -20,9 +20,12 @@ import { UserMembershipAssignmentModule } from './user-membership-assignment/use
 import { UserGympackageAssignmentModule } from './user-gympackage-assignment/user-gympackage-assignment.module';
 import { TrainerGympackageAssignmentModule } from './trainer-gympackage-assignment/trainer-gympackage-assignment.module';
 import { PushNotificationModule } from './push-notification/push-notification.module';
+import { TaskQueueModule } from './shared/task-queue/task-queue.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
+     ScheduleModule.forRoot(),
     ConfigModule.forRoot({
       isGlobal: true,
       load: [envConfig],
@@ -42,6 +45,7 @@ import { PushNotificationModule } from './push-notification/push-notification.mo
     UserGympackageAssignmentModule,
     TrainerGympackageAssignmentModule,
     PushNotificationModule,
+    TaskQueueModule,
   ],
   controllers: [AppController],
   providers: [

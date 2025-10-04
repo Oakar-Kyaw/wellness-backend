@@ -54,6 +54,14 @@ export class CreateUserWithProfileDto {
   )
   readonly address: string;
 
+  @Expose()
+  @IsOptional()
+  @IsString()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : null,
+  )
+  readonly token: string;
+
   @ApiProperty({
     description: 'Role of the user',
     enum: Role,
