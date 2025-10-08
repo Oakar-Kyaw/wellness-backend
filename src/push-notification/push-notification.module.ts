@@ -9,6 +9,7 @@ import { PrismaModule } from 'src/shared/prisma/prisma.module';
   imports: [PrismaModule],
   controllers: [PushNotificationController],
   providers: [PushNotificationService],
+  exports: [PushNotificationService],
 })
 export class PushNotificationModule {
   constructor() {

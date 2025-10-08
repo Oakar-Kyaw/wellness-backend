@@ -13,10 +13,11 @@ import { hashedPassword } from '../shared/utils/hash';
 import { Request } from 'express';
 import upload from 'src/shared/utils/upload';
 import { endDateCalculation } from 'src/shared/utils/date';
+import { TaskQueueService } from 'src/shared/task-queue/task-queue.service';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly taskQueue: TaskQueueService) {}
 
   async create(
     createUserDto: CreateUserWithProfileDto,
@@ -180,6 +181,54 @@ export class UsersService {
           session: true,
         },
       });
+
+      //save token
+      if (createUserDto.token) {
+        if (createUserDto.brandId) {
+          // Brand-specific token
+          await this.prisma.notificationToken.upsert({
+            where: {
+              userId_brandId_token: {
+                userId: user.id,
+                brandId: createUserDto.brandId,
+                token: createUserDto.token,
+              },
+            },
+            create: {
+              userId: user.id,
+              brandId: createUserDto.brandId,
+              role: createUserDto.role,
+              token: createUserDto.token,
+            },
+            update: {},
+          });
+        } else {
+          // Token without brand
+          await this.prisma.notificationToken.upsert({
+            where: {
+              userId_token: {
+                userId: user.id,
+                token: createUserDto.token,
+              },
+            },
+            create: {
+              userId: user.id,
+              role: createUserDto.role,
+              token: createUserDto.token,
+            },
+            update: {},
+          });
+        }
+     }
+     
+     //send notification to admin
+     await this.taskQueue.enqueueTask({
+        type: 'user_registered',
+        user: user,
+      }).catch((err) => {
+        console.error('Failed to enqueue notification', err);
+      });
+      //send notification to admin 
 
       return {
         success: true as const,
@@ -573,11 +622,18 @@ export class UsersService {
         trainerPackage: true,
       },
     });
-
+    await this.taskQueue.enqueueTask({
+      type: 'confirmed_registered_user',
+      user: user,
+    }).catch((err) => {
+      console.error('Failed to enqueue notification', err);
+    });
+    
     return {
       success: true as const,
       message: 'USER_CONFIRMED' as const,
       data: updatedUser,
     };
   }
+
 }

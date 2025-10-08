@@ -341,6 +341,23 @@ model NotificationToken {
   userId     Int
   brandId    Int?
   branchId   Int?
+
+  @@unique([userId, brandId, token], name: "userId_brandId_token") // for brand tokens
+  @@unique([userId, token], name: "userId_token")                 // for tokens without brand
+}
+
+//for task notification with postgresql build-in
+model Task {
+  id         Int      @id @default(autoincrement())
+  payload    Json
+  status     String   @default("pending")
+  retryCount Int      @default(0)
+  maxRetries Int      @default(5)
+  createdAt  DateTime @default(now())
+  startedAt  DateTime?
+  error      String?
+  
+  @@index([status, createdAt])
 }
 
 enum AttendanceStatus {

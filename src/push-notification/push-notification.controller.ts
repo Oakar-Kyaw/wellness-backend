@@ -5,6 +5,7 @@ import {
   SaveNotificationTokenDto,
 } from './dto/create-push-notification.dto';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Public } from 'src/shared/decorators/public.decorator';
 
 @Controller('api/v1')
 export class PushNotificationController {
@@ -18,6 +19,7 @@ export class PushNotificationController {
     return this.pushNotificationService.sendNotification(body);
   }
 
+  @Public()
   @Post('send-multiple-notifications')
   @ApiOperation({ summary: 'Send push notifications to multiple devices' })
   @ApiResponse({ status: 200, description: 'Notifications sent successfully' })

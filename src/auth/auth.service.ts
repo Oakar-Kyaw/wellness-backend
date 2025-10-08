@@ -103,11 +103,13 @@ export class AuthService {
       });
 
       console.log('✅ Login successful for user:', existingUser.id);
+      
       const user = {
         id: existingUser.id,
         name: existingUser.name,
         email: existingUser.email,
         phone: existingUser.phone,
+        role: existingUser.role,
         //except member
         brandId:
           existingUser.role != 'MEMBER' && existingUser.brands.length
@@ -120,6 +122,48 @@ export class AuthService {
         memberBrands: existingUser.brands,
         memberBranches: existingUser.branches,
       };
+      // Save notification token safely
+        if (data.token) {
+          const userBrands = existingUser?.brands ?? [];
+
+          if (userBrands.length > 0) {
+            for (const brand of userBrands) {
+              await this.prisma.notificationToken.upsert({
+                where: {
+                  userId_brandId_token: {
+                    userId: existingUser.id,
+                    brandId: brand.brandId,
+                    token: data.token,
+                  },
+                },
+                create: {
+                  userId: existingUser.id,
+                  brandId: brand.brandId,
+                  role: existingUser.role,
+                  token: data.token,
+                },
+                update: {}, // nothing to update if exists
+              });
+            }
+          } else {
+            // token without brand
+            await this.prisma.notificationToken.upsert({
+              where: {
+                userId_token: {
+                  userId: existingUser.id,
+                  token: data.token,
+                },
+              },
+              create: {
+                userId: existingUser.id,
+                role: existingUser.role,
+                token: data.token,
+              },
+              update: {},
+            });
+          }
+        }
+        
       return {
         success: true,
         message: 'Login Successful',

@@ -174,4 +174,5 @@ export class UsersController {
   verifyUser(@Param('id', ParseIntPipe) id: number) {
     return this.usersService.confirmUser(id);
   }
+
 }
