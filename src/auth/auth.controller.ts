@@ -8,7 +8,6 @@ import {
   Post,
   Query,
   Redirect,
-  UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -50,14 +49,14 @@ export class AuthController {
   @Public()
   @Get('google')
   @Redirect()
-  googleAuth(): Promise<{ url: string }>{
-    return this.authService.googleAuthUrl()
+  googleAuth(): Promise<{ url: string }> {
+    return this.authService.googleAuthUrl();
   }
 
   @Public()
   @Get('google/callback')
-  async googleCallback(@Query('code') code: string){
+  async googleCallback(@Query('code') code: string) {
     const { userData } = await this.authService.googleAuthClientData(code);
-    return this.authService.validateAndLoginGoogleUser(userData)
+    return this.authService.validateAndLoginGoogleUser(userData);
   }
 }

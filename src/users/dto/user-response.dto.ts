@@ -83,6 +83,14 @@ export class UserResponseDto {
   @Expose()
   readonly name: string;
 
+  @ApiProperty({ example: '20xxx' })
+  @Expose()
+  readonly createdAt: Date;
+
+  @ApiProperty({ example: '22xxxx' })
+  @Expose()
+  readonly updatedAt: Date;
+
   @ApiProperty({
     description: "User's address",
     example: 'Noxx',
