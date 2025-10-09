@@ -11,6 +11,8 @@ import { comparePassword } from '../shared/utils/hash';
 import { LoginDto } from './dto/login.dto';
 import envConfig from 'config/envConfig';
 import { JwtPayload } from 'src/shared/interface/jwt-payload.interface';
+import { google } from 'googleapis';
+import { OAuth2Client } from 'google-auth-library';
 
 interface PayloadInterface {
   id: number;
@@ -74,7 +76,7 @@ export class AuthService {
       }
 
       // Type-safe password access
-      const hashPassword: string = existingUser.password;
+      const hashPassword: string | null = existingUser.password;
 
       if (!hashPassword) {
         throw new UnauthorizedException('User has no password set');
@@ -256,5 +258,103 @@ export class AuthService {
         'Token refresh failed due to server error',
       );
     }
+  }
+
+  getAuthClient(){
+    const authClient = new OAuth2Client(
+      envConfig().GOOGLE_CLIENTID,
+      envConfig().GOOGLE_CLIENT_SECRET,
+      envConfig().GOOGLE_CALLBACK_URL
+    )
+    return authClient
+  }
+
+  async googleAuthUrl(){
+    const authClient = this.getAuthClient()
+    console.log("google clien", authClient)
+    const authUrl = authClient.generateAuthUrl({
+      access_type: 'offline',
+      scope:[ 'email', 'profile' ],
+      prompt: 'consent',
+      include_granted_scopes: true
+    })
+    console.log("auth url ", authUrl)
+    return { url: authUrl }
+  }
+
+  async googleAuthClientData(code: string){
+    const authClient = this.getAuthClient()
+    const tokenData = await authClient.getToken(code)
+    const tokens = tokenData.tokens
+    console.log("tokens: ", tokens)
+    const refreshToken = tokens?.refresh_token || '';
+    const accessToken = tokens?.access_token || '';
+    
+    authClient.setCredentials(tokens)
+
+    const googleAuth = google.oauth2({
+      version: 'v2',
+      auth: authClient,
+    } as any);
+
+    const userInfo = await googleAuth.userinfo.get()
+    console.log("user info:", userInfo)
+    
+    return { userData: userInfo.data  };
+  }
+
+  async validateAndLoginGoogleUser(userData){
+    const { email } = userData
+    console.log("email: ", userData)
+    let existingUser = await this.prisma.user.findUnique({ where: { email }, include: {
+          branches: { include: { branch: true } },
+          brands: { include: { brand: true } },
+        }  })
+    console.log("existingUser: ", existingUser)
+    if(!existingUser) existingUser = await this.prisma.user.create({data: { name: userData.name, email: userData.email, role: 'MEMBER', phone: userData?.phone || null, password: userData?.password || null }, include: {
+          branches: { include: { branch: true } },
+          brands: { include: { brand: true } },
+        }})
+
+    const payload: PayloadInterface = {
+        id: existingUser.id,
+        name: existingUser.name,
+        email: existingUser.email,
+        phone: existingUser?.phone || null,
+      };
+
+      console.log('🎫 Generating tokens for user:', existingUser.id);
+      const access_token = await this.jwtService.signAsync(payload);
+      const refresh_token = await this.jwtService.signAsync(payload, {
+        secret: envConfig().JWT_REFRESH_SECRET,
+        expiresIn: '7d',
+      });
+
+      console.log('✅ Login successful for user:', existingUser.id);
+      const user = {
+        id: existingUser.id,
+        name: existingUser.name,
+        email: existingUser.email,
+        phone: existingUser.phone,
+        //except member
+        brandId:
+          existingUser.role != 'MEMBER' && existingUser.brands.length
+            ? existingUser.brands[0].brandId
+            : null,
+        branchId:
+          existingUser.role != 'MEMBER' && existingUser.branches.length
+            ? existingUser.branches[0].branchId
+            : null,
+        memberBrands: existingUser.brands,
+        memberBranches: existingUser.branches,
+      };
+      console.log("user: ", user)
+      return {
+        success: true,
+        message: 'Login Successful',
+        data: user,
+        access_token,
+        refresh_token,
+      };
   }
 }

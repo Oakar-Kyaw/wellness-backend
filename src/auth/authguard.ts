@@ -55,3 +55,6 @@ export class AuthGuard implements CanActivate {
     return type === 'Bearer' ? token : undefined;
   }
 }
+
+@Injectable()
+export class GoogleOauthGuard extends AuthGuard {}

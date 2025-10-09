@@ -6,6 +6,9 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Query,
+  Redirect,
+  UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -42,5 +45,19 @@ export class AuthController {
   refreshToken(@Headers('Authorization') authorizationHeader: string) {
     const token = authorizationHeader.split(' ')[1];
     return this.authService.refreshToken(token);
+  }
+
+  @Public()
+  @Get('google')
+  @Redirect()
+  googleAuth(): Promise<{ url: string }>{
+    return this.authService.googleAuthUrl()
+  }
+
+  @Public()
+  @Get('google/callback')
+  async googleCallback(@Query('code') code: string){
+    const { userData } = await this.authService.googleAuthClientData(code);
+    return this.authService.validateAndLoginGoogleUser(userData)
   }
 }
