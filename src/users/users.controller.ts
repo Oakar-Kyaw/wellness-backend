@@ -171,7 +171,7 @@ export class UsersController {
     type: UserByIdResponseDto,
   })
   @Serialize(UserByIdResponseDto)
-  verifyUser(@Param('id', ParseIntPipe) id: number) {
-    return this.usersService.confirmUser(id);
+  verifyUser(@Param('id', ParseIntPipe) id: number, @Body('isVerified') isVerified: boolean) {
+    return this.usersService.confirmUser(id, isVerified);
   }
 }

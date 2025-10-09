@@ -110,6 +110,7 @@ export class AuthService {
         name: existingUser.name,
         email: existingUser.email,
         phone: existingUser.phone,
+        isVerified: existingUser.isVerified,
         //except member
         brandId:
           existingUser.role != 'MEMBER' && existingUser.brands.length
@@ -336,6 +337,7 @@ export class AuthService {
         name: existingUser.name,
         email: existingUser.email,
         phone: existingUser.phone,
+        isVerified: existingUser.isVerified,
         //except member
         brandId:
           existingUser.role != 'MEMBER' && existingUser.brands.length

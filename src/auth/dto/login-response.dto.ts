@@ -21,6 +21,10 @@ export class LoginUserResponseDto {
   @Expose()
   phone: string;
 
+  @ApiProperty({example: true})
+  @Expose()
+  isVerified: boolean;
+
   @ApiProperty({ example: '1' })
   @Expose()
   brandId: number;

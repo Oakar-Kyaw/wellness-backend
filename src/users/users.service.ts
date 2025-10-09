@@ -551,7 +551,7 @@ export class UsersService {
     }
   }
 
-  async confirmUser(id: number) {
+  async confirmUser(id: number, isVerified: boolean) {
     const user = await this.prisma.user.findUnique({
       where: { id: id, isDeleted: false },
     });
@@ -559,7 +559,7 @@ export class UsersService {
 
     const updatedUser = await this.prisma.user.update({
       where: { id: id },
-      data: { isVerified: true },
+      data: { isVerified: isVerified ?? false },
       include: {
         trainerProfile: true,
         memberProfile: true,
