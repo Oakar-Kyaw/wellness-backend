@@ -1,5 +1,6 @@
 // src/auth/dto/login-response.dto.ts
 import { ApiProperty } from '@nestjs/swagger';
+import { Role } from '@prisma/client';
 import { Expose, Type } from 'class-transformer';
 import { UserBranchAssignmentResponseDto } from 'src/user-branch-assignment/dto/user-branch-assignment-response.dto';
 import { UserBrandAssignmentResponseDto } from 'src/user-brand-assignment/dto/user-brand-assignment-response.dto';
@@ -20,6 +21,10 @@ export class LoginUserResponseDto {
   @ApiProperty({ example: '555-555-5555' })
   @Expose()
   phone: string;
+
+  @ApiProperty({example: `${Role.ADMIN} | ${Role.MEMBER} | ${Role.TRAINER}` })
+  @Expose()
+  role: Role
 
   @ApiProperty({example: true})
   @Expose()

@@ -13,10 +13,11 @@ import { hashedPassword } from '../shared/utils/hash';
 import { Request } from 'express';
 import upload from 'src/shared/utils/upload';
 import { endDateCalculation } from 'src/shared/utils/date';
+import { TaskQueueService } from 'src/shared/task-queue/task-queue.service';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly taskQueue: TaskQueueService) {}
 
   async create(
     createUserDto: CreateUserWithProfileDto,
@@ -181,6 +182,55 @@ export class UsersService {
         },
       });
 
+      //save token
+      if (createUserDto.token) {
+        if (createUserDto.brandId) {
+          // Brand-specific token
+          await this.prisma.notificationToken.upsert({
+            where: {
+              userId_brandId_token: {
+                userId: user.id,
+                brandId: createUserDto.brandId,
+                token: createUserDto.token,
+              },
+            },
+            create: {
+              userId: user.id,
+              brandId: createUserDto.brandId,
+              role: createUserDto.role,
+              token: createUserDto.token,
+            },
+            update: {},
+          });
+        } else {
+          // Token without brand
+          await this.prisma.notificationToken.upsert({
+            where: {
+              userId_token: {
+                userId: user.id,
+                token: createUserDto.token,
+              },
+            },
+            create: {
+              userId: user.id,
+              role: createUserDto.role,
+              token: createUserDto.token,
+            },
+            update: {},
+          });
+        }
+     }
+     
+     //send notification to admin
+     console.log("Notification start")
+     await this.taskQueue.enqueueTask({
+        type: 'user_registered',
+        user: user,
+      }).catch((err) => {
+        console.error('Failed to enqueue notification', err);
+      });
+      //send notification to admin 
+
       return {
         success: true as const,
         message: 'CREATED_USER' as const,
@@ -198,6 +248,8 @@ export class UsersService {
     brandId?: number;
     branchId?: number;
     isVerified?: string;
+    startDate?: Date,
+    endDate?: Date
   }) {
     try {
       const where: Prisma.UserWhereInput = { isDeleted: false };
@@ -218,7 +270,24 @@ export class UsersService {
       if (query?.isVerified) {
         where.isVerified = query.isVerified === 'true';
       }
+      //query with date
+      if (query?.startDate || query?.endDate) {
+        const createdAt: { gte?: Date, lte?: Date } = {};
+
+        if (query.startDate) {
+          createdAt.gte = new Date(query.startDate);
+        }
+
+        if (query.endDate) {
+          const end = new Date(query.endDate);
+          end.setHours(23, 59, 59, 999); // include full end day
+          createdAt.lte = end;
+        }
+
+        where.createdAt = createdAt;
+      }
       console.log('where', where);
+
       const users = await this.prisma.user.findMany({
         where,
         orderBy: { id: 'asc' },
@@ -551,15 +620,15 @@ export class UsersService {
     }
   }
 
-  async confirmUser(id: number, isVerified: boolean) {
+  async confirmUser(id: number, isVerified: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: id, isDeleted: false },
     });
     if (!user) throw new NotFoundException(`User with ID ${id} not found`);
-
+    console.log("boolean: ", isVerified,  Boolean(isVerified))
     const updatedUser = await this.prisma.user.update({
       where: { id: id },
-      data: { isVerified: isVerified ?? false },
+      data: { isVerified: isVerified && isVerified === 'true' ? true : false },
       include: {
         trainerProfile: true,
         memberProfile: true,
@@ -574,10 +643,24 @@ export class UsersService {
       },
     });
 
+    isVerified && isVerified === 'true' ?
+    await this.taskQueue.enqueueTask({
+      type: 'confirmed_registered_user',
+      user: user,
+    }).catch((err) => {
+      console.error('Failed to enqueue notification', err);
+    }): await this.taskQueue.enqueueTask({
+      type: 'rejected_registered_user',
+      user: user,
+    }).catch((err) => {
+      console.error('Failed to enqueue notification', err);
+    })
+    
     return {
       success: true as const,
       message: 'USER_CONFIRMED' as const,
       data: updatedUser,
     };
   }
+
 }

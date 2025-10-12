@@ -79,7 +79,7 @@ export class UsersController {
     type: ServerErrorResponseDto,
   })
   async findAll(
-    @Query() query: { role: string; brandId: number; branchId: number },
+    @Query() query: { role: string; brandId: number; branchId: number, isVerified: string, startDate: Date, endDate: Date },
   ) {
     return this.usersService.findAll(query);
   }
@@ -171,7 +171,8 @@ export class UsersController {
     type: UserByIdResponseDto,
   })
   @Serialize(UserByIdResponseDto)
-  verifyUser(@Param('id', ParseIntPipe) id: number, @Body('isVerified') isVerified: boolean) {
+  verifyUser(@Param('id', ParseIntPipe) id: number, @Body('isVerified') isVerified: string) {
     return this.usersService.confirmUser(id, isVerified);
   }
+
 }

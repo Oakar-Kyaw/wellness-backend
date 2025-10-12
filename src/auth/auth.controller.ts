@@ -49,14 +49,14 @@ export class AuthController {
   @Public()
   @Get('google')
   @Redirect()
-  googleAuth(): Promise<{ url: string }> {
-    return this.authService.googleAuthUrl();
+  googleAuth(@Query() deviceId?: string): Promise<{ url: string }> {
+    return this.authService.googleAuthUrl(deviceId);
   }
 
   @Public()
   @Get('google/callback')
-  async googleCallback(@Query('code') code: string) {
+  async googleCallback(@Query('code') code: string, @Query('deviceId') deviceId?: string) {
     const { userData } = await this.authService.googleAuthClientData(code);
-    return this.authService.validateAndLoginGoogleUser(userData);
+    return this.authService.validateAndLoginGoogleUser(userData, deviceId);
   }
 }

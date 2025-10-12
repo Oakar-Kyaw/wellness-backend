@@ -51,8 +51,7 @@ export class PushNotificationService {
   }
 
   async sendNotificationToMultipleTokens(data: NotificationDto) {
-    const { brandId, branchId, role, title, body, icon } = data;
-
+    const { brandId, branchId, role, title, body, icon, type } = data;
     const messageToken = await this.prisma.notificationToken.findMany({
       where: {
         ...(brandId && { brandId }),
@@ -75,6 +74,7 @@ export class PushNotificationService {
         title,
         body,
         icon,
+        type: type || 'general',
       },
       tokens,
     };
@@ -84,11 +84,26 @@ export class PushNotificationService {
       console.log('Successfully sent messages:', response);
 
       // Log specific errors
-      response.responses.forEach((resp, index) => {
+       // Check for invalid/expired tokens
+      for (const [index, resp] of response.responses.entries()) {
         if (!resp.success) {
-          console.error(`Token ${tokens[index]} failed:`, resp.error);
+          const token = tokens[index];
+          const errorCode = resp.error?.code;
+
+          console.error(` Token ${token} failed:`, errorCode, "reason: ",resp);
+
+          if (
+            errorCode === "messaging/invalid-argument" ||
+            errorCode === "messaging/registration-token-not-registered"
+          ) {
+            // delete invalid or expired token from DB
+            await this.prisma.notificationToken.deleteMany({
+              where: { token: token.trim() },
+            });
+            console.log(`🗑️ Removed invalid token: ${token}`);
+          }
         }
-      });
+      }
 
       return {
         success: true,

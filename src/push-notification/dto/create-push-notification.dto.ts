@@ -77,6 +77,16 @@ export class NotificationDto {
     return value;
   })
   branchId?: number;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Notification Type',
+    example: 'user_registered | user_confirmed | user_rejected | general',
+  })
+  @IsString()
+  @IsOptional()
+  @Expose()
+  type?: string;
 }
 
 export class SaveNotificationTokenDto {

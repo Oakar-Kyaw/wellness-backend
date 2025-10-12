@@ -61,5 +61,5 @@ async function bootstrap() {
 }
 
 // Call app-cluster.service.ts here.
-bootstrap()
 //void AppClusterService.clusterize(bootstrap);
+ bootstrap()
